@@ -98,6 +98,13 @@ public final class Chat {
             text = r.text();
         }
 
+        // Team / ally chat (Elements: Teams): never public, never Discord.
+        String channel = com.tac5studios.elementsnexus.hooks.Teams.channel(p);
+        if (!channel.isEmpty() && TeamChat.send(p, channel, text)) {
+            event.setCanceled(true);
+            return;
+        }
+
         // Links
         if (!staff && !FILE.bool("links.players_can_post", true) && hasLink(text)) {
             event.setCanceled(true);
@@ -150,6 +157,7 @@ public final class Chat {
         String title = Features.on("chat", "title_scrolls_hook") ? TitleHook.title(p) : "";
         if (title.isEmpty() && FILE.bool("format.hide_empty_title", true)) fmt = dropEmptyTitle(fmt);
         fmt = fmt.replace("{rank}", rankPrefix(p))
+                .replace("{team}", TeamChat.piece(p))
                 .replace("{title}", title)
                 .replace("{player}", com.tac5studios.elementsnexus.nick.Nick.display(p));
 
@@ -217,7 +225,7 @@ public final class Chat {
     public static MutableComponent message(MinecraftServer server, String color, String text, boolean allowColors, ServerPlayer itemFrom) {
         MutableComponent out = Component.empty();
         boolean items = itemFrom != null && ItemShow.canUse(itemFrom) && !itemFrom.getMainHandItem().isEmpty();
-        String carry = color;
+        StringBuilder carry = new StringBuilder(color);
         boolean clickable = FILE.bool("links.clickable", true);
         boolean mentions = FILE.bool("mentions.enabled", true);
         String mentionColor = FILE.str("mentions.color", "&e");
@@ -239,7 +247,7 @@ public final class Chat {
                 part = Text.colorNoLinks(mentionColor + w);
             } else {
                 part = Text.colorNoLinks(carry + shown);
-                if (allowColors) carry = carry + codes(w);
+                if (allowColors) carry.append(codes(w));
             }
             out.append(part);
             if (i < words.length - 1) out.append(Text.colorNoLinks(carry + " "));

@@ -8,7 +8,7 @@ import com.tac5studios.elementsnexus.vanish.Vanish;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The only placeholders Nexus uses: {player} {name} {rank} {title} {balance} {location} {online}.
+ * The only placeholders Nexus uses: {player} {name} {rank} {team} {title} {balance} {location} {online}.
  * {player} = nickname if set, {name} = real name.
  */
 public final class Placeholders {
@@ -21,6 +21,7 @@ public final class Placeholders {
         if (s.contains("{player}")) s = s.replace("{player}", Nick.display(p));
         if (s.contains("{name}")) s = s.replace("{name}", p.getGameProfile().getName());
         if (s.contains("{rank}")) s = s.replace("{rank}", Tablist.rankTag(p));
+        if (s.contains("{team}")) s = s.replace("{team}", com.tac5studios.elementsnexus.chat.TeamChat.piece(p));
         if (s.contains("{title}")) s = s.replace("{title}", Features.on("chat", "title_scrolls_hook") ? TitleHook.title(p) : "");
         if (s.contains("{balance}")) s = s.replace("{balance}", balance(p));
         if (s.contains("{location}")) s = s.replace("{location}", location(p));

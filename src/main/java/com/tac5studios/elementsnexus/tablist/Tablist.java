@@ -71,6 +71,7 @@ public final class Tablist {
         boolean afk = Features.on("tablist", "afk_marker") && Afk.isAfk(p);
         String line = (afk ? TablistConfig.AFK_ENTRY.get() : TablistConfig.ENTRY.get())
                 .replace("{rank}", afk ? plainRank(p) : rankTag(p))
+                .replace("{team}", com.tac5studios.elementsnexus.chat.TeamChat.piece(p))
                 .replace("{player}", com.tac5studios.elementsnexus.nick.Nick.display(p));
         if (Vanish.isVanished(p)) line = "&7[V] " + line; // only staff who can see vanished players see this row
         event.setDisplayName(Text.color(Fancy.apply(line, phase)));
@@ -147,7 +148,8 @@ public final class Tablist {
         Component suffix = Component.empty();
         ChatFormatting nameColor = ChatFormatting.RESET;
         if (Features.on("tablist", "nametags")) {
-            String fmt = TablistConfig.NAMETAG.get().replace("{rank}", rankTag(p));
+            String fmt = TablistConfig.NAMETAG.get().replace("{rank}", rankTag(p))
+                    .replace("{team}", com.tac5studios.elementsnexus.chat.TeamChat.piece(p));
             int at = fmt.indexOf("{player}");
             String before = at < 0 ? fmt : fmt.substring(0, at);
             String after = at < 0 ? "" : fmt.substring(at + "{player}".length());

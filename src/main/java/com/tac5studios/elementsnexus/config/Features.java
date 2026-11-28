@@ -61,6 +61,7 @@ public final class Features {
                 "format", true, "Use the chat format from chat.toml.",
                 "prefixes", true, "Show rank prefixes in chat.",
                 "title_scrolls_hook", true, "Show the player's Title Scrolls title in chat.",
+                "teams_hook", true, "Team tag with {team}, and team / ally chat in Nexus's style. Only used when Elements: Teams, FTB Teams or Argonauts is installed.",
                 "filter", true, "Use the word filter from chat_filter.toml.",
                 "item_display", true, "Show an item in chat: type [item], or shift + right-click it in your inventory. Settings in chat.toml.");
 

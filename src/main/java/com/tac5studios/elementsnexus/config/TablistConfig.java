@@ -41,7 +41,7 @@ public final class TablistConfig {
         b.pop();
 
         b.push("player_entry");
-        ENTRY = b.comment("How each player's row looks.", "Placeholders: {rank} {player}")
+        ENTRY = b.comment("How each player's row looks.", "Placeholders: {rank} {team} {player}")
                 .define("format", "{rank} &8┃ &f{player}");
         RANK_SMALL_CAPS = b.comment("Show rank names in small caps (ᴏᴡɴᴇʀ).")
                 .define("rank_small_caps", true);
@@ -70,7 +70,7 @@ public final class TablistConfig {
         b.pop();
 
         b.push("nametag");
-        NAMETAG = b.comment("What shows above a player's head.", "Placeholders: {rank} {player}")
+        NAMETAG = b.comment("What shows above a player's head.", "Placeholders: {rank} {team} {player}")
                 .define("format", "{rank} &8┃ &f{player}");
         b.pop();
 
