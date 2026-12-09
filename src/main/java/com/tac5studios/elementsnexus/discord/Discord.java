@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.discord;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -425,15 +426,15 @@ public final class Discord {
     private static void finishLink(String userId, String code, String channel) {
         Pending p = CODES.remove(code);
         if (p == null || p.expires() < System.currentTimeMillis()) {
-            rest.send(channel, "That code is wrong or has run out. Use /link in game to get a new one.");
+            rest.send(channel, Msg.get("link.discord_bad_code", "That code is wrong or has run out. Use /link in game to get a new one."));
             return;
         }
         UUID old = playerFor(userId);
         if (old != null) Storage.get().remove(LINKS, old.toString());
         Storage.get().put(LINKS, p.player().toString(), userId);
-        rest.send(channel, "Linked to **" + p.name() + "**.");
+        rest.send(channel, Msg.get("link.discord_linked", "Linked to **{player}**.", "player", p.name()));
         ServerPlayer online = server.getPlayerList().getPlayer(p.player());
-        if (online != null) online.sendSystemMessage(Text.color("&aYour Discord account is now linked."));
+        if (online != null) online.sendSystemMessage(Text.color(Msg.get("link.linked", "&aYour Discord account is now linked.")));
         syncRoles(p.player());
         if (Features.on("discord", "role_to_rank")) {
             DiscordRest r = rest;

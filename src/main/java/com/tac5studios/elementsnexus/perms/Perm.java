@@ -23,7 +23,8 @@ public final class Perm {
     public enum Who {
         PLAYER(0),  // everyone
         STAFF(2),   // OP level 2 and up
-        ADMIN(3);   // OP level 3 and up
+        ADMIN(3),   // OP level 3 and up
+        OWNER(4);   // OP level 4 only
 
         final int opLevel;
 
@@ -115,6 +116,8 @@ public final class Perm {
     // ---------- admin ----------
     /** /nexus and its subcommands. */
     public static final String ADMIN = node("admin", Who.ADMIN);
+    /** /nexus editor - the web editor for ranks and permissions. */
+    public static final String EDITOR = node("editor", Who.OWNER);
 
     // ---------- side panel / discord ----------
     public static final String SIDEPANEL = node("sidepanel.toggle", Who.PLAYER);
@@ -134,8 +137,8 @@ public final class Perm {
     /** Ignore the waystone rules in waystones.toml. */
     public static final String WAYSTONES_BYPASS = node("waystones.bypass", Who.ADMIN);
 
-    // ---------- entity limits ----------
-    /** Ignore the per-chunk limits in limits.toml when placing entities or using spawn eggs. */
+    // ---------- entity and block limits ----------
+    /** Ignore the per-chunk limits in limits.toml when placing blocks or entities, or using spawn eggs. */
     public static final String LIMITS_BYPASS = node("limits.bypass", Who.STAFF);
 
     // ---------- holograms ----------
@@ -201,7 +204,18 @@ public final class Perm {
             case PLAYER -> "everyone";
             case STAFF -> "OP level 2+";
             case ADMIN -> "OP level 3+";
+            case OWNER -> "OP level 4";
         };
+    }
+
+    /** Every Nexus node and who gets it by default. */
+    public static Map<String, Who> defaults() {
+        return java.util.Collections.unmodifiableMap(DEFAULTS);
+    }
+
+    /** The OP level a default stands for. */
+    public static int opLevel(Who who) {
+        return who.opLevel;
     }
 
     public static boolean defaultFor(ServerPlayer player, String node) {

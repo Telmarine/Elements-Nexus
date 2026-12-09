@@ -8,7 +8,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,6 +32,14 @@ public final class Teams {
         /** "team", "ally" or "" (Elements: Teams only). */
         default String channel(ServerPlayer p) throws ReflectiveOperationException {
             return "";
+        }
+
+        /**
+         * Details for the hover on the team tag: name, leader, members, online, allies, level, score.
+         * Only what the team mod knows; missing values are left out.
+         */
+        default Map<String, String> info(ServerPlayer p) throws ReflectiveOperationException {
+            return Map.of();
         }
 
         /** Who gets a message in this channel (Elements: Teams only). */
@@ -89,6 +100,32 @@ public final class Teams {
         }
     }
 
+    /** Hover details for the player's team (empty when they have no team or the mod gives none). */
+    public static Map<String, String> info(ServerPlayer p) {
+        if (!on()) return Map.of();
+        try {
+            Map<String, String> m = provider.info(p);
+            return m == null ? Map.of() : m;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            return Map.of();
+        }
+    }
+
+    /** A player's name from their UUID (online or the server's name cache). */
+    private static String nameOf(ServerPlayer p, UUID id) {
+        if (id == null) return null;
+        ServerPlayer o = p.server.getPlayerList().getPlayer(id);
+        if (o != null) return o.getGameProfile().getName();
+        var cache = p.server.getProfileCache();
+        return cache == null ? null : cache.get(id).map(g -> g.getName()).orElse(null);
+    }
+
+    private static String online(ServerPlayer p, Collection<UUID> members) {
+        int n = 0;
+        for (UUID m : members) if (p.server.getPlayerList().getPlayer(m) != null) n++;
+        return String.valueOf(n);
+    }
+
     public static List<UUID> recipients(ServerPlayer p, String channel) {
         if (!on()) return List.of();
         try {
@@ -102,7 +139,7 @@ public final class Teams {
     // ---------- Elements: Teams ----------
 
     private static final class ElementsTeams implements Provider {
-        private final Method active, tag, channel, recipients;
+        private final Method active, tag, channel, recipients, teamOf, name, leader, members, allies, level, score;
 
         ElementsTeams() throws ReflectiveOperationException {
             Class<?> c = Class.forName("com.tac5studios.elementsteams.api.TeamsAPI");
@@ -110,6 +147,32 @@ public final class Teams {
             tag = c.getMethod("tag", UUID.class);
             channel = c.getMethod("chatChannel", UUID.class);
             recipients = c.getMethod("recipients", UUID.class, String.class);
+            teamOf = c.getMethod("teamOf", UUID.class);
+            name = c.getMethod("name", UUID.class);
+            leader = c.getMethod("leader", UUID.class);
+            members = c.getMethod("members", UUID.class);
+            allies = c.getMethod("allies", UUID.class);
+            level = c.getMethod("level", UUID.class);
+            score = c.getMethod("score", UUID.class);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public Map<String, String> info(ServerPlayer p) throws ReflectiveOperationException {
+            Map<String, String> m = new LinkedHashMap<>();
+            if (!(boolean) active.invoke(null)) return m;
+            UUID team = (UUID) teamOf.invoke(null, p.getUUID());
+            if (team == null) return m;
+            m.put("name", (String) name.invoke(null, team));
+            String lead = nameOf(p, (UUID) leader.invoke(null, team));
+            if (lead != null) m.put("leader", lead);
+            List<UUID> mem = (List<UUID>) members.invoke(null, team);
+            m.put("members", String.valueOf(mem.size()));
+            m.put("online", online(p, mem));
+            m.put("allies", String.valueOf(((List<UUID>) allies.invoke(null, team)).size()));
+            m.put("level", String.valueOf(level.invoke(null, team)));
+            m.put("score", String.valueOf(score.invoke(null, team)));
+            return m;
         }
 
         @Override
@@ -151,6 +214,28 @@ public final class Teams {
             if (t.isEmpty() || !(boolean) isParty.invoke(t.get())) return null;
             return com.tac5studios.elementsnexus.chat.Chat.file().str("teams.name_color", "&b") + shortName.invoke(t.get());
         }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public Map<String, String> info(ServerPlayer p) throws ReflectiveOperationException {
+            Map<String, String> m = new LinkedHashMap<>();
+            Optional<?> t = (Optional<?>) forPlayer.invoke(manager.invoke(api.invoke(null)), p.getUUID());
+            if (t.isEmpty() || !(boolean) isParty.invoke(t.get())) return m;
+            Object team = t.get();
+            m.put("name", String.valueOf(shortName.invoke(team)));
+            try {
+                String lead = nameOf(p, (UUID) team.getClass().getMethod("getOwner").invoke(team));
+                if (lead != null) m.put("leader", lead);
+            } catch (ReflectiveOperationException ignored) {
+            }
+            try {
+                Collection<UUID> mem = (Collection<UUID>) team.getClass().getMethod("getMembers").invoke(team);
+                m.put("members", String.valueOf(mem.size()));
+                m.put("online", online(p, mem));
+            } catch (ReflectiveOperationException ignored) {
+            }
+            return m;
+        }
     }
 
     // ---------- Argonauts (guilds) ----------
@@ -172,6 +257,20 @@ public final class Teams {
             if (g.isEmpty()) return null;
             return com.tac5studios.elementsnexus.chat.Chat.file().str("teams.name_color", "&b")
                     + ((Component) displayName.invoke(g.get())).getString();
+        }
+
+        @Override
+        public Map<String, String> info(ServerPlayer p) throws ReflectiveOperationException {
+            Map<String, String> m = new LinkedHashMap<>();
+            Optional<?> g = (Optional<?>) forPlayer.invoke(api, p.level(), p.getUUID());
+            if (g.isEmpty()) return m;
+            m.put("name", ((Component) displayName.invoke(g.get())).getString());
+            try {
+                Object members = g.get().getClass().getMethod("members").invoke(g.get());
+                if (members instanceof Collection<?> c) m.put("members", String.valueOf(c.size()));
+            } catch (ReflectiveOperationException ignored) {
+            }
+            return m;
         }
     }
 }

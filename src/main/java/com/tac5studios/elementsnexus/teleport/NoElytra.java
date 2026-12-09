@@ -1,10 +1,9 @@
 package com.tac5studios.elementsnexus.teleport;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TeleportConfig;
 import com.tac5studios.elementsnexus.perms.Perm;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -23,7 +22,7 @@ public final class NoElytra {
         if (!blocked(p.level().dimension().location().toString())) return;
         if (Perm.has(p, Perm.TELEPORT_BYPASS)) return;
         p.stopFallFlying();
-        p.displayClientMessage(Component.literal("Elytras can't be used in this world.").withStyle(ChatFormatting.RED), true);
+        p.displayClientMessage(com.tac5studios.elementsnexus.util.Text.color(Msg.get("elytra.blocked", "&cElytras can't be used in this world.")), true);
     }
 
     private static boolean blocked(String dim) {

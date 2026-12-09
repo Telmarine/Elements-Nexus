@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.vanish;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.perms.Perm;
 import com.tac5studios.elementsnexus.storage.Storage;
@@ -88,7 +89,7 @@ public final class Vanish {
         if (Storage.get().has(COLLECTION, joined.getUUID().toString())) {
             ON.add(joined.getUUID());
             apply(joined);
-            joined.sendSystemMessage(com.tac5studios.elementsnexus.util.Text.color("&7You are still vanished."));
+            joined.sendSystemMessage(com.tac5studios.elementsnexus.util.Text.color(Msg.get("vanish.still", "&7You are still vanished.")));
         }
         if (!hideEverywhere()) return;
         for (ServerPlayer other : joined.server.getPlayerList().getPlayers()) {

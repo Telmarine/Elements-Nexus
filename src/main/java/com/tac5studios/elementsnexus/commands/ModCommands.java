@@ -1,10 +1,10 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tac5studios.elementsnexus.config.Features;
@@ -21,7 +21,6 @@ import com.tac5studios.elementsnexus.util.Time;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.UserBanListEntry;
@@ -161,17 +160,21 @@ public final class ModCommands {
 
     private static int withTarget(CommandContext<CommandSourceStack> c, Function<GameProfile, Integer> action) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
-        if (protectedFrom(c, p.get())) return fail(c, "You can't do that to " + p.get().getName() + ".");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
+        if (protectedFrom(c, p.get())) return fail(c, Msg.get("mod.protected", "You can't do that to {player}.", "player", p.get().getName()));
         return action.apply(p.get());
     }
 
     private static String forText(long seconds) {
-        return seconds > 0 ? " for " + Time.text(seconds) : "";
+        return seconds > 0 ? Msg.get("mod.for", " for {time}", "time", Time.text(seconds)) : "";
+    }
+
+    private static String length(long seconds) {
+        return seconds > 0 ? forText(seconds) : Msg.get("mod.permanently", " permanently");
     }
 
     private static String because(String reason) {
-        return reason == null || reason.isEmpty() ? "" : " (" + reason + ")";
+        return reason == null || reason.isEmpty() ? "" : Msg.get("mod.because", " ({reason})", "reason", reason);
     }
 
     // ---------- /warn ----------
@@ -180,9 +183,11 @@ public final class ModCommands {
         return withTarget(c, p -> {
             String reason = StringArgumentType.getString(c, "reason");
             ServerPlayer on = online(c, p);
-            if (on != null) on.sendSystemMessage(Text.color("&c&lWarning: &r&c" + reason));
+            if (on != null) on.sendSystemMessage(Text.color(Msg.get("mod.warned_you", "&c&lWarning: &r&c{reason}", "reason", reason)));
             StaffLog.add(c.getSource(), "warn", p.getId(), p.getName(), reason, null);
-            return ok(c, "&aWarned " + p.getName() + because(reason) + (on == null ? " &7(they'll see it in /history only)" : ""));
+            return ok(c, on == null
+                    ? Msg.get("mod.warned_offline", "&aWarned {player}{reason} &7(they'll see it in /history only)", "player", p.getName(), "reason", because(reason))
+                    : Msg.get("mod.warned", "&aWarned {player}{reason}", "player", p.getName(), "reason", because(reason)));
         });
     }
 
@@ -199,23 +204,23 @@ public final class ModCommands {
             d.mute = mute;
             d.save(p.getId());
             ServerPlayer on = online(c, p);
-            if (on != null) on.sendSystemMessage(Text.color("&cYou have been muted" + forText(tr.seconds()) + because(tr.reason()) + "."));
+            if (on != null) on.sendSystemMessage(Text.color(Msg.get("mod.muted_you", "&cYou have been muted{time}{reason}.", "time", forText(tr.seconds()), "reason", because(tr.reason()))));
             StaffLog.add(c.getSource(), "mute", p.getId(), p.getName(), tr.reason(), tr.seconds() > 0 ? Time.text(tr.seconds()) : "until removed");
-            return ok(c, "&aMuted " + p.getName() + forText(tr.seconds()) + because(tr.reason()) + ".");
+            return ok(c, Msg.get("mod.muted", "&aMuted {player}{time}{reason}.", "player", p.getName(), "time", forText(tr.seconds()), "reason", because(tr.reason())));
         });
     }
 
     private static int unmute(CommandContext<CommandSourceStack> c) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         Punish d = Punish.of(p.get().getId());
-        if (d.mute == null) return fail(c, p.get().getName() + " is not muted.");
+        if (d.mute == null) return fail(c, Msg.get("mod.not_muted", "{player} is not muted.", "player", p.get().getName()));
         d.mute = null;
         d.save(p.get().getId());
         ServerPlayer on = online(c, p.get());
-        if (on != null) on.sendSystemMessage(Text.color("&aYou can chat again."));
+        if (on != null) on.sendSystemMessage(Text.color(Msg.get("mod.unmuted_you", "&aYou can chat again.")));
         StaffLog.add(c.getSource(), "unmute", p.get().getId(), p.get().getName(), null, null);
-        return ok(c, "&aUnmuted " + p.get().getName() + ".");
+        return ok(c, Msg.get("mod.unmuted", "&aUnmuted {player}.", "player", p.get().getName()));
     }
 
     // ---------- /kick ----------
@@ -223,10 +228,10 @@ public final class ModCommands {
     private static int kick(CommandContext<CommandSourceStack> c, String reason) {
         return withTarget(c, p -> {
             ServerPlayer on = online(c, p);
-            if (on == null) return fail(c, p.getName() + " is not online.");
-            on.connection.disconnect(Component.literal(reason.isEmpty() ? "You were kicked." : "You were kicked: " + reason));
+            if (on == null) return fail(c, Msg.get("general.player_offline", "{player} is not online.", "player", p.getName()));
+            on.connection.disconnect(Text.color(reason.isEmpty() ? Msg.get("mod.kick_screen", "You were kicked.") : Msg.get("mod.kick_screen_reason", "You were kicked: {reason}", "reason", reason)));
             StaffLog.add(c.getSource(), "kick", p.getId(), p.getName(), reason, null);
-            return ok(c, "&aKicked " + p.getName() + because(reason) + ".");
+            return ok(c, Msg.get("mod.kicked", "&aKicked {player}{reason}.", "player", p.getName(), "reason", because(reason)));
         });
     }
 
@@ -236,26 +241,26 @@ public final class ModCommands {
         return withTarget(c, p -> {
             TimeReason tr = TimeReason.of(rest, Features.on("moderation", "tempban"));
             Date until = tr.seconds() > 0 ? new Date(System.currentTimeMillis() + tr.seconds() * 1000) : null;
-            String reason = tr.reason().isEmpty() ? "Banned by staff." : tr.reason();
+            String reason = tr.reason().isEmpty() ? Msg.get("mod.ban_default_reason", "Banned by staff.") : tr.reason();
             var bans = c.getSource().getServer().getPlayerList().getBans();
             bans.add(new UserBanListEntry(p, new Date(), staffName(c), until, reason));
             ServerPlayer on = online(c, p);
             if (on != null) {
-                on.connection.disconnect(Component.literal("You are banned" + (tr.seconds() > 0 ? forText(tr.seconds()) : " permanently") + ": " + reason));
+                on.connection.disconnect(Text.color(Msg.get("mod.ban_screen", "You are banned{time}: {reason}", "time", length(tr.seconds()), "reason", reason)));
             }
             StaffLog.add(c.getSource(), "ban", p.getId(), p.getName(), tr.reason(), tr.seconds() > 0 ? Time.text(tr.seconds()) : "permanent");
-            return ok(c, "&aBanned " + p.getName() + (tr.seconds() > 0 ? forText(tr.seconds()) : " permanently") + because(tr.reason()) + ".");
+            return ok(c, Msg.get("mod.banned", "&aBanned {player}{time}{reason}.", "player", p.getName(), "time", length(tr.seconds()), "reason", because(tr.reason())));
         });
     }
 
     private static int unban(CommandContext<CommandSourceStack> c) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         var bans = c.getSource().getServer().getPlayerList().getBans();
-        if (!bans.isBanned(p.get())) return fail(c, p.get().getName() + " is not banned.");
+        if (!bans.isBanned(p.get())) return fail(c, Msg.get("mod.not_banned", "{player} is not banned.", "player", p.get().getName()));
         bans.remove(p.get());
         StaffLog.add(c.getSource(), "unban", p.get().getId(), p.get().getName(), null, null);
-        return ok(c, "&aUnbanned " + p.get().getName() + ".");
+        return ok(c, Msg.get("mod.unbanned", "&aUnbanned {player}.", "player", p.get().getName()));
     }
 
     // ---------- /banip ----------
@@ -277,37 +282,37 @@ public final class ModCommands {
         String who = StringArgumentType.getString(c, "player_or_ip");
         Optional<GameProfile> p = IP.matcher(who).matches() && (who.contains(".") || who.contains(":"))
                 ? Optional.empty() : RankCommand.profile(c.getSource().getServer(), who);
-        if (p.isPresent() && protectedFrom(c, p.get())) return fail(c, "You can't do that to " + p.get().getName() + ".");
+        if (p.isPresent() && protectedFrom(c, p.get())) return fail(c, Msg.get("mod.protected", "You can't do that to {player}.", "player", p.get().getName()));
         String ip = ipOf(c, who);
-        if (ip == null) return fail(c, "No IP known for " + who + ". They need to have joined at least once.");
+        if (ip == null) return fail(c, Msg.get("mod.no_ip_join", "No IP known for {player}. They need to have joined at least once.", "player", who));
 
         TimeReason tr = TimeReason.of(rest, Features.on("moderation", "tempban"));
         Date until = tr.seconds() > 0 ? new Date(System.currentTimeMillis() + tr.seconds() * 1000) : null;
-        String reason = tr.reason().isEmpty() ? "Banned by staff." : tr.reason();
+        String reason = tr.reason().isEmpty() ? Msg.get("mod.ban_default_reason", "Banned by staff.") : tr.reason();
         c.getSource().getServer().getPlayerList().getIpBans()
                 .add(new net.minecraft.server.players.IpBanListEntry(ip, new Date(), staffName(c), until, reason));
         int kicked = 0;
         for (ServerPlayer on : List.copyOf(c.getSource().getServer().getPlayerList().getPlayers())) {
             if (ip.equals(on.getIpAddress())) {
-                on.connection.disconnect(Component.literal("You are banned" + forText(tr.seconds()) + ": " + reason));
+                on.connection.disconnect(Text.color(Msg.get("mod.ban_screen", "You are banned{time}: {reason}", "time", length(tr.seconds()), "reason", reason)));
                 kicked++;
             }
         }
         StaffLog.add(c.getSource(), "ban ip", p.map(GameProfile::getId).orElse(null), p.map(GameProfile::getName).orElse(ip),
                 tr.reason(), tr.seconds() > 0 ? Time.text(tr.seconds()) : "permanent");
-        return ok(c, "&aBanned IP of " + p.map(GameProfile::getName).orElse(ip) + (tr.seconds() > 0 ? forText(tr.seconds()) : " permanently")
-                + because(tr.reason()) + (kicked > 0 ? " &7(" + kicked + " kicked)" : "") + ".");
+        return ok(c, Msg.get("mod.banned_ip", "&aBanned IP of {player}{time}{reason}{kicked}.", "player", p.map(GameProfile::getName).orElse(ip),
+                "time", length(tr.seconds()), "reason", because(tr.reason()), "kicked", kicked > 0 ? Msg.get("mod.kicked_count", " &7({count} kicked)", "count", kicked) : ""));
     }
 
     private static int unbanIp(CommandContext<CommandSourceStack> c) {
         String who = StringArgumentType.getString(c, "player_or_ip");
         String ip = ipOf(c, who);
-        if (ip == null) return fail(c, "No IP known for " + who + ".");
+        if (ip == null) return fail(c, Msg.get("mod.no_ip", "No IP known for {player}.", "player", who));
         var bans = c.getSource().getServer().getPlayerList().getIpBans();
-        if (!bans.isBanned(ip)) return fail(c, ip.equals(who) ? who + " is not banned." : who + "'s IP is not banned.");
+        if (!bans.isBanned(ip)) return fail(c, ip.equals(who) ? Msg.get("mod.not_banned", "{player} is not banned.", "player", who) : Msg.get("mod.ip_not_banned", "{player}'s IP is not banned.", "player", who));
         bans.remove(ip);
         StaffLog.add(c.getSource(), "unban ip", null, who, null, null);
-        return ok(c, "&aUnbanned IP of " + who + ".");
+        return ok(c, Msg.get("mod.unbanned_ip", "&aUnbanned IP of {player}.", "player", who));
     }
 
     // ---------- /freeze ----------
@@ -315,12 +320,12 @@ public final class ModCommands {
     private static int freeze(CommandContext<CommandSourceStack> c) {
         return withTarget(c, p -> {
             ServerPlayer on = online(c, p);
-            if (on == null) return fail(c, p.getName() + " is not online.");
+            if (on == null) return fail(c, Msg.get("general.player_offline", "{player} is not online.", "player", p.getName()));
             boolean now = !Moderation.isFrozen(on);
             Moderation.freeze(on, now);
-            on.sendSystemMessage(Text.color(now ? "&cYou have been frozen by staff." : "&aYou can move again."));
+            on.sendSystemMessage(Text.color(now ? Msg.get("mod.frozen_you", "&cYou have been frozen by staff.") : Msg.get("mod.unfrozen_you", "&aYou can move again.")));
             StaffLog.add(c.getSource(), now ? "freeze" : "unfreeze", p.getId(), p.getName(), null, null);
-            return ok(c, "&a" + (now ? "Froze " : "Unfroze ") + p.getName() + ".");
+            return ok(c, now ? Msg.get("mod.froze", "&aFroze {player}.", "player", p.getName()) : Msg.get("mod.unfroze", "&aUnfroze {player}.", "player", p.getName()));
         });
     }
 
@@ -329,25 +334,25 @@ public final class ModCommands {
     private static int jailSet(CommandContext<CommandSourceStack> c) {
         Moderation.setJailSpot(Spot.of(c.getSource().getPlayer()));
         StaffLog.add(c.getSource(), "jail set", null, null, null, null);
-        return ok(c, "&aJail set here.");
+        return ok(c, Msg.get("mod.jail_set", "&aJail set here."));
     }
 
     private static int jail(CommandContext<CommandSourceStack> c, String rest) {
         return withTarget(c, p -> {
             ServerPlayer on = online(c, p);
-            if (on == null) return fail(c, p.getName() + " is not online.");
+            if (on == null) return fail(c, Msg.get("general.player_offline", "{player} is not online.", "player", p.getName()));
             TimeReason tr = TimeReason.of(rest, true);
-            if (!Moderation.jail(on, tr.seconds(), tr.reason(), staffName(c))) return fail(c, "No jail is set. Stand in the jail and use /jail set.");
+            if (!Moderation.jail(on, tr.seconds(), tr.reason(), staffName(c))) return fail(c, Msg.get("mod.no_jail", "No jail is set. Stand in the jail and use /jail set."));
             StaffLog.add(c.getSource(), "jail", p.getId(), p.getName(), tr.reason(), tr.seconds() > 0 ? Time.text(tr.seconds()) : "until removed");
-            return ok(c, "&aJailed " + p.getName() + forText(tr.seconds()) + because(tr.reason()) + ".");
+            return ok(c, Msg.get("mod.jailed", "&aJailed {player}{time}{reason}.", "player", p.getName(), "time", forText(tr.seconds()), "reason", because(tr.reason())));
         });
     }
 
     private static int unjail(CommandContext<CommandSourceStack> c) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         Punish d = Punish.of(p.get().getId());
-        if (d.jail == null) return fail(c, p.get().getName() + " is not in jail.");
+        if (d.jail == null) return fail(c, Msg.get("mod.not_jailed", "{player} is not in jail.", "player", p.get().getName()));
         ServerPlayer on = online(c, p.get());
         if (on != null) {
             Moderation.release(on);
@@ -356,16 +361,16 @@ public final class ModCommands {
             d.save(p.get().getId());
         }
         StaffLog.add(c.getSource(), "unjail", p.get().getId(), p.get().getName(), null, null);
-        return ok(c, "&aReleased " + p.get().getName() + (on == null ? " &7(when they next join)" : "") + ".");
+        return ok(c, on == null ? Msg.get("mod.released_offline", "&aReleased {player} &7(when they next join).", "player", p.get().getName()) : Msg.get("mod.released", "&aReleased {player}.", "player", p.get().getName()));
     }
 
     // ---------- /inv ----------
 
     private static int inv(CommandContext<CommandSourceStack> c, boolean ender) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         ServerPlayer on = online(c, p.get());
-        if (on == null) return fail(c, p.get().getName() + " is not online.");
+        if (on == null) return fail(c, Msg.get("general.player_offline", "{player} is not online.", "player", p.get().getName()));
         ServerPlayer staff = c.getSource().getPlayer();
         boolean edit = Features.on("moderation", "inv_edit") && Perm.has(staff, Perm.MOD_INV_EDIT) && !protectedFrom(c, p.get());
         if (ender) InvView.openEnderChest(staff, on, edit);
@@ -378,19 +383,19 @@ public final class ModCommands {
 
     private static int history(CommandContext<CommandSourceStack> c) {
         Optional<GameProfile> p = target(c);
-        if (p.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         List<JsonObject> lines = StaffLog.about(c.getSource().getServer(), p.get().getId(), 10);
         Punish d = Punish.of(p.get().getId());
-        StringBuilder sb = new StringBuilder("&6History for " + p.get().getName() + ":");
-        if (d.mute != null && d.mute.active()) sb.append("\n&cMuted now").append(d.mute.secondsLeft() > 0 ? " (" + Time.text(d.mute.secondsLeft()) + " left)" : "");
-        if (d.jail != null) sb.append("\n&cIn jail now");
-        if (c.getSource().getServer().getPlayerList().getBans().get(p.get()) != null) sb.append("\n&cBanned now");
-        if (lines.isEmpty()) sb.append("\n&7Nothing on record.");
+        StringBuilder sb = new StringBuilder(Msg.get("history.head", "&6History for {player}:", "player", p.get().getName()));
+        if (d.mute != null && d.mute.active()) sb.append("\n").append(d.mute.secondsLeft() > 0 ? Msg.get("history.muted_left", "&cMuted now ({time} left)", "time", Time.text(d.mute.secondsLeft())) : Msg.get("history.muted", "&cMuted now"));
+        if (d.jail != null) sb.append("\n").append(Msg.get("history.jailed", "&cIn jail now"));
+        if (c.getSource().getServer().getPlayerList().getBans().get(p.get()) != null) sb.append("\n").append(Msg.get("history.banned", "&cBanned now"));
+        if (lines.isEmpty()) sb.append("\n").append(Msg.get("history.empty", "&7Nothing on record."));
         for (JsonObject o : lines) {
-            sb.append("\n&8").append(o.get("time").getAsString(), 0, 10).append(" &f").append(o.get("action").getAsString())
-                    .append(" &7by ").append(o.get("staff").getAsString());
-            if (o.has("duration")) sb.append(" &7(").append(o.get("duration").getAsString()).append(")");
-            if (o.has("reason")) sb.append(" &7- ").append(o.get("reason").getAsString());
+            sb.append("\n").append(Msg.get("history.entry", "&8{date} &f{action} &7by {staff}{duration}{reason}",
+                    "date", o.get("time").getAsString().substring(0, 10), "action", o.get("action").getAsString(), "staff", o.get("staff").getAsString(),
+                    "duration", o.has("duration") ? Msg.get("history.duration", " &7({time})", "time", o.get("duration").getAsString()) : "",
+                    "reason", o.has("reason") ? Msg.get("history.reason", " &7- {reason}", "reason", o.get("reason").getAsString()) : ""));
         }
         return ok(c, sb.toString());
     }
@@ -401,7 +406,7 @@ public final class ModCommands {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

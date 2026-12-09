@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -14,7 +15,6 @@ import com.tac5studios.elementsnexus.util.Text;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Locale;
@@ -83,24 +83,24 @@ public final class HomeCommand {
         // Someone else's home: player:name
         if (name != null && name.contains(":")) {
             if (!Features.on("homes", "visit_others") || !Perm.has(p, Perm.HOME_OTHERS)) {
-                return fail(c, "You can't visit other players' homes.");
+                return fail(c, Msg.get("homes.no_visit", "You can't visit other players' homes."));
             }
             String[] parts = name.split(":", 2);
             Optional<GameProfile> who = RankCommand.profile(c.getSource().getServer(), parts[0]);
-            if (who.isEmpty()) return fail(c, "No Minecraft account with that name.");
+            if (who.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
             Spot s = Homes.of(who.get().getId()).get(parts[1]);
-            if (s == null) return fail(c, who.get().getName() + " has no home called " + parts[1] + ".");
-            Teleports.go(p, s, who.get().getName() + "'s home " + parts[1]);
+            if (s == null) return fail(c, Msg.get("homes.other_missing", "{player} has no home called {home}.", "player", who.get().getName(), "home", parts[1]));
+            Teleports.go(p, s, Msg.get("homes.other_place", "{player}'s home {home}", "player", who.get().getName(), "home", parts[1]));
             return 1;
         }
 
         TreeMap<String, Spot> homes = Homes.of(p.getUUID());
-        if (homes.isEmpty()) return fail(c, "You have no homes yet. Use /sethome to set one.");
+        if (homes.isEmpty()) return fail(c, Msg.get("homes.none_yet", "You have no homes yet. Use /sethome to set one."));
         if (name == null) name = homes.size() == 1 ? homes.firstKey() : "home";
         Spot s = homes.get(name);
-        if (s == null) return fail(c, "You have no home called " + name + ". Your homes: " + String.join(", ", homes.keySet()));
-        if (Homes.blockedWorld(p, s.dim())) return fail(c, "Homes don't work in " + Teleports.worldName(s.dim()) + ". Delete it with /delhome " + name + ".");
-        Teleports.go(p, s, "home " + name);
+        if (s == null) return fail(c, Msg.get("homes.missing_list", "You have no home called {home}. Your homes: {homes}", "home", name, "homes", String.join(", ", homes.keySet())));
+        if (Homes.blockedWorld(p, s.dim())) return fail(c, Msg.get("homes.blocked_world", "Homes don't work in {world}. Delete it with /delhome {home}.", "world", Teleports.worldName(s.dim()), "home", name));
+        Teleports.go(p, s, Msg.get("homes.place", "home {home}", "home", name));
         return 1;
     }
 
@@ -109,18 +109,19 @@ public final class HomeCommand {
     private static int sethome(CommandContext<CommandSourceStack> c, String raw) {
         ServerPlayer p = c.getSource().getPlayer();
         String name = raw.toLowerCase(Locale.ROOT);
-        if (!Homes.VALID_NAME.matcher(name).matches()) return fail(c, "Home names use a-z, 0-9, _ and - (max 16).");
+        if (!Homes.VALID_NAME.matcher(name).matches()) return fail(c, Msg.get("homes.bad_name", "Home names use a-z, 0-9, _ and - (max 16)."));
         String here = p.level().dimension().location().toString();
-        if (Homes.blockedWorld(p, here)) return fail(c, "You can't set a home in " + Teleports.worldName(here) + ".");
+        if (Homes.blockedWorld(p, here)) return fail(c, Msg.get("homes.no_set_world", "You can't set a home in {world}.", "world", Teleports.worldName(here)));
         TreeMap<String, Spot> homes = Homes.of(p.getUUID());
         int limit = Homes.limit(p);
         if (!homes.containsKey(name) && homes.size() >= limit) {
-            return fail(c, "You have " + homes.size() + "/" + limit + " homes. Delete one with /delhome first.");
+            return fail(c, Msg.get("homes.full", "You have {count}/{limit} homes. Delete one with /delhome first.", "count", homes.size(), "limit", limit));
         }
         boolean moved = homes.put(name, Spot.of(p)) != null;
         Homes.save(p.getUUID(), homes);
         String count = limit == Homes.UNLIMITED ? homes.size() + "" : homes.size() + "/" + limit;
-        return ok(c, "&aHome " + name + (moved ? " moved here." : " set.") + " &7(" + count + ")");
+        return ok(c, moved ? Msg.get("homes.moved", "&aHome {home} moved here. &7({count})", "home", name, "count", count)
+                : Msg.get("homes.set", "&aHome {home} set. &7({count})", "home", name, "count", count));
     }
 
     // ---------- /delhome ----------
@@ -129,9 +130,9 @@ public final class HomeCommand {
         ServerPlayer p = c.getSource().getPlayer();
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
         TreeMap<String, Spot> homes = Homes.of(p.getUUID());
-        if (homes.remove(name) == null) return fail(c, "You have no home called " + name + ".");
+        if (homes.remove(name) == null) return fail(c, Msg.get("homes.missing", "You have no home called {home}.", "home", name));
         Homes.save(p.getUUID(), homes);
-        return ok(c, "&aHome " + name + " deleted.");
+        return ok(c, Msg.get("homes.deleted", "&aHome {home} deleted.", "home", name));
     }
 
     // ---------- /homes ----------
@@ -144,21 +145,21 @@ public final class HomeCommand {
         if (player == null) {
             homes = Homes.of(me.getUUID());
             int limit = Homes.limit(me);
-            limitText = limit == Homes.UNLIMITED ? "no limit" : homes.size() + "/" + limit;
+            limitText = limit == Homes.UNLIMITED ? Msg.get("homes.no_limit", "no limit") : homes.size() + "/" + limit;
         } else {
             Optional<GameProfile> prof = RankCommand.profile(c.getSource().getServer(), player);
-            if (prof.isEmpty()) return fail(c, "No Minecraft account with that name.");
+            if (prof.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
             homes = Homes.of(prof.get().getId());
             who = prof.get().getName();
             limitText = homes.size() + "";
         }
-        if (homes.isEmpty()) return ok(c, "&7" + (player == null ? "You have" : who + " has") + " no homes.");
-        StringBuilder sb = new StringBuilder("&6" + (player == null ? "Your homes" : who + "'s homes") + " &7(" + limitText + "):");
+        if (homes.isEmpty()) return ok(c, player == null ? Msg.get("homes.list_none", "&7You have no homes.") : Msg.get("homes.list_none_other", "&7{player} has no homes.", "player", who));
+        StringBuilder sb = new StringBuilder(player == null ? Msg.get("homes.list_head", "&6Your homes &7({limit}):", "limit", limitText)
+                : Msg.get("homes.list_head_other", "&6{player}'s homes &7({limit}):", "player", who, "limit", limitText));
         for (Map.Entry<String, Spot> e : homes.entrySet()) {
             Spot s = e.getValue();
-            sb.append("\n&7- &f").append(e.getKey()).append(" &8").append(Teleports.worldName(s.dim()))
-                    .append(" ").append((int) Math.floor(s.x())).append(", ").append((int) Math.floor(s.y()))
-                    .append(", ").append((int) Math.floor(s.z()));
+            sb.append("\n").append(Msg.get("homes.list_entry", "&7- &f{home} &8{world} {x}, {y}, {z}", "home", e.getKey(),
+                    "world", Teleports.worldName(s.dim()), "x", (int) Math.floor(s.x()), "y", (int) Math.floor(s.y()), "z", (int) Math.floor(s.z())));
         }
         return ok(c, sb.toString());
     }
@@ -169,7 +170,7 @@ public final class HomeCommand {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

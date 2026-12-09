@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -139,12 +140,12 @@ public final class TeleportCommands {
         if (me != null && com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(other, me)) {
             throw EntityArgument.NO_PLAYERS_FOUND.create();
         }
-        if (other == me) return fail(c, "That's you.");
+        if (other == me) return fail(c, Msg.get("teleport.self", "That's you."));
         if (staffInstant(c.getSource())) {
             if (bring) {
                 Teleports.now(other, Spot.of(me), me.getGameProfile().getName());
                 StaffLog.add(c.getSource(), "tp here", other.getUUID(), other.getGameProfile().getName(), null, null);
-                return ok(c, "&aBrought " + other.getGameProfile().getName() + " to you.");
+                return ok(c, Msg.get("teleport.brought", "&aBrought {player} to you.", "player", other.getGameProfile().getName()));
             }
             Teleports.now(me, Spot.of(other), other.getGameProfile().getName());
             StaffLog.add(c.getSource(), "tp to", other.getUUID(), other.getGameProfile().getName(), null, null);
@@ -165,21 +166,21 @@ public final class TeleportCommands {
 
     private static int spawn(CommandContext<CommandSourceStack> c) {
         ServerPlayer p = c.getSource().getPlayer();
-        if (!Perm.has(p, Perm.SPAWN_USE)) return fail(c, "You can't use /spawn.");
+        if (!Perm.has(p, Perm.SPAWN_USE)) return fail(c, Msg.get("teleport.no_spawn", "You can't use /spawn."));
         Spot s = Storage.get().get("settings", "spawn", Spot.class);
         if (s == null) {
             ServerLevel world = c.getSource().getServer().overworld();
             BlockPos pos = world.getSharedSpawnPos();
             s = new Spot(world.dimension().location().toString(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getSharedSpawnAngle(), 0);
         }
-        Teleports.go(p, s, "spawn");
+        Teleports.go(p, s, Msg.get("teleport.spawn_place", "spawn"));
         return 1;
     }
 
     private static int spawnSet(CommandContext<CommandSourceStack> c) {
         Storage.get().put("settings", "spawn", Spot.of(c.getSource().getPlayer()));
         StaffLog.add(c.getSource(), "spawn set", null, null, null, null);
-        return ok(c, "&aSpawn set here.");
+        return ok(c, Msg.get("teleport.spawn_set", "&aSpawn set here."));
     }
 
     // ---------- warps ----------
@@ -187,33 +188,33 @@ public final class TeleportCommands {
     private static int warp(CommandContext<CommandSourceStack> c) {
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
         Spot s = Storage.get().get("warps", name, Spot.class);
-        if (s == null) return fail(c, "There is no warp called " + name + ".");
-        Teleports.go(c.getSource().getPlayer(), s, "warp " + name);
+        if (s == null) return fail(c, Msg.get("warps.missing", "There is no warp called {warp}.", "warp", name));
+        Teleports.go(c.getSource().getPlayer(), s, Msg.get("warps.place", "warp {warp}", "warp", name));
         return 1;
     }
 
     private static int warpSet(CommandContext<CommandSourceStack> c) {
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
-        if (!WARP_NAME.matcher(name).matches()) return fail(c, "Warp names use a-z, 0-9, _ and - (max 32).");
+        if (!WARP_NAME.matcher(name).matches()) return fail(c, Msg.get("warps.bad_name", "Warp names use a-z, 0-9, _ and - (max 32)."));
         boolean moved = Storage.get().has("warps", name);
         Storage.get().put("warps", name, Spot.of(c.getSource().getPlayer()));
         StaffLog.add(c.getSource(), moved ? "warp move" : "warp set", null, name, null, null);
-        return ok(c, "&aWarp " + name + (moved ? " moved here." : " set."));
+        return ok(c, moved ? Msg.get("warps.moved", "&aWarp {warp} moved here.", "warp", name) : Msg.get("warps.set", "&aWarp {warp} set.", "warp", name));
     }
 
     private static int warpDelete(CommandContext<CommandSourceStack> c) {
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
-        if (!Storage.get().has("warps", name)) return fail(c, "There is no warp called " + name + ".");
+        if (!Storage.get().has("warps", name)) return fail(c, Msg.get("warps.missing", "There is no warp called {warp}.", "warp", name));
         Storage.get().remove("warps", name);
         StaffLog.add(c.getSource(), "warp delete", null, name, null, null);
-        return ok(c, "&aWarp " + name + " deleted.");
+        return ok(c, Msg.get("warps.deleted", "&aWarp {warp} deleted.", "warp", name));
     }
 
     private static int warps(CommandContext<CommandSourceStack> c) {
         List<String> names = Storage.get().keys("warps");
-        if (names.isEmpty()) return ok(c, "&7There are no warps yet.");
+        if (names.isEmpty()) return ok(c, Msg.get("warps.none", "&7There are no warps yet."));
         names.sort(String::compareTo);
-        return ok(c, "&6Warps: &f" + String.join("&7, &f", names));
+        return ok(c, Msg.get("warps.list", "&6Warps: &f{warps}", "warps", String.join("&7, &f", names)));
     }
 
     // ---------- back ----------
@@ -221,8 +222,8 @@ public final class TeleportCommands {
     private static int back(CommandContext<CommandSourceStack> c) {
         ServerPlayer p = c.getSource().getPlayer();
         Spot s = Teleports.backSpot(p.getUUID());
-        if (s == null) return fail(c, "There is nowhere to go back to yet.");
-        Teleports.go(p, s, "your last location");
+        if (s == null) return fail(c, Msg.get("teleport.no_back", "There is nowhere to go back to yet."));
+        Teleports.go(p, s, Msg.get("teleport.back_place", "your last location"));
         return 1;
     }
 
@@ -232,13 +233,13 @@ public final class TeleportCommands {
         REQUESTS.put(to.getUUID(), new Request(me.getUUID(), here, System.currentTimeMillis()));
         String name = me.getGameProfile().getName();
         net.minecraft.network.chat.MutableComponent msg = Text.color(here
-                ? "&e" + name + " wants you to teleport to them. "
-                : "&e" + name + " wants to teleport to you. ");
-        msg.append(button("[Accept]", ChatFormatting.GREEN, "/tpaccept", "Click to accept"));
+                ? Msg.get("tpa.ask_here", "&e{player} wants you to teleport to them. ", "player", name)
+                : Msg.get("tpa.ask", "&e{player} wants to teleport to you. ", "player", name));
+        msg.append(button(Msg.get("tpa.accept_button", "[Accept]"), ChatFormatting.GREEN, "/tpaccept", Msg.get("tpa.accept_hover", "Click to accept")));
         msg.append(Component.literal(" "));
-        msg.append(button("[Deny]", ChatFormatting.RED, "/tpdeny", "Click to deny"));
+        msg.append(button(Msg.get("tpa.deny_button", "[Deny]"), ChatFormatting.RED, "/tpdeny", Msg.get("tpa.deny_hover", "Click to deny")));
         to.sendSystemMessage(msg);
-        return ok(c, "&aRequest sent to " + to.getGameProfile().getName() + ". It expires in 60 seconds.");
+        return ok(c, Msg.get("tpa.sent", "&aRequest sent to {player}. It expires in 60 seconds.", "player", to.getGameProfile().getName()));
     }
 
     private static Component button(String text, ChatFormatting color, String command, String hover) {
@@ -250,22 +251,22 @@ public final class TeleportCommands {
     private static int tpaAccept(CommandContext<CommandSourceStack> c) {
         ServerPlayer me = c.getSource().getPlayer();
         Request r = REQUESTS.remove(me.getUUID());
-        if (r == null || System.currentTimeMillis() - r.time() > TPA_TIMEOUT_MS) return fail(c, "You have no teleport request.");
+        if (r == null || System.currentTimeMillis() - r.time() > TPA_TIMEOUT_MS) return fail(c, Msg.get("tpa.none", "You have no teleport request."));
         ServerPlayer from = c.getSource().getServer().getPlayerList().getPlayer(r.from());
-        if (from == null) return fail(c, "That player is no longer online.");
-        from.sendSystemMessage(Text.color("&a" + me.getGameProfile().getName() + " accepted your request."));
+        if (from == null) return fail(c, Msg.get("tpa.gone", "That player is no longer online."));
+        from.sendSystemMessage(Text.color(Msg.get("tpa.accepted_you", "&a{player} accepted your request.", "player", me.getGameProfile().getName())));
         if (r.here()) Teleports.go(me, Spot.of(from), from.getGameProfile().getName());
         else Teleports.go(from, Spot.of(me), me.getGameProfile().getName());
-        return ok(c, "&aRequest accepted.");
+        return ok(c, Msg.get("tpa.accepted", "&aRequest accepted."));
     }
 
     private static int tpaDeny(CommandContext<CommandSourceStack> c) {
         ServerPlayer me = c.getSource().getPlayer();
         Request r = REQUESTS.remove(me.getUUID());
-        if (r == null) return fail(c, "You have no teleport request.");
+        if (r == null) return fail(c, Msg.get("tpa.none", "You have no teleport request."));
         ServerPlayer from = c.getSource().getServer().getPlayerList().getPlayer(r.from());
-        if (from != null) from.sendSystemMessage(Text.color("&c" + me.getGameProfile().getName() + " denied your request."));
-        return ok(c, "&7Request denied.");
+        if (from != null) from.sendSystemMessage(Text.color(Msg.get("tpa.denied_you", "&c{player} denied your request.", "player", me.getGameProfile().getName())));
+        return ok(c, Msg.get("tpa.denied", "&7Request denied."));
     }
 
     private static int ok(CommandContext<CommandSourceStack> c, String msg) {
@@ -274,7 +275,7 @@ public final class TeleportCommands {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

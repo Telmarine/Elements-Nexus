@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -15,7 +16,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
@@ -83,14 +83,14 @@ public final class KitCommand {
         ServerPlayer p = c.getSource().getPlayer();
         String name = arg(c);
         Kit kit = Kits.get(name);
-        if (kit == null) return fail(c, "There is no kit called " + name + ".");
-        if (!Kits.allowed(p, name, kit)) return fail(c, "You can't use the " + name + " kit.");
+        if (kit == null) return fail(c, Msg.get("kits.missing", "There is no kit called {kit}.", "kit", name));
+        if (!Kits.allowed(p, name, kit)) return fail(c, Msg.get("kits.no_access", "You can't use the {kit} kit.", "kit", name));
         long left = Kits.waitLeft(p.getUUID(), name, kit);
-        if (left < 0) return fail(c, "You already claimed the " + name + " kit. It can only be claimed once.");
-        if (left > 0) return fail(c, "You can claim the " + name + " kit again in " + Kits.timeText(left) + ".");
+        if (left < 0) return fail(c, Msg.get("kits.claimed_once", "You already claimed the {kit} kit. It can only be claimed once.", "kit", name));
+        if (left > 0) return fail(c, Msg.get("kits.wait", "You can claim the {kit} kit again in {time}.", "kit", name, "time", Kits.timeText(left)));
         Kits.markClaimed(p.getUUID(), name); // mark first, so a double-click can't claim twice
         int n = Kits.give(p, kit);
-        return ok(c, "&aYou got the " + name + " kit &7(" + n + " items).");
+        return ok(c, Msg.get("kits.got", "&aYou got the {kit} kit &7({count} items).", "kit", name, "count", n));
     }
 
     // ---------- /kit list ----------
@@ -98,20 +98,22 @@ public final class KitCommand {
     private static int list(CommandContext<CommandSourceStack> c) {
         ServerPlayer p = c.getSource().getPlayer();
         List<String> names = Kits.names();
-        if (names.isEmpty()) return ok(c, "&7There are no kits yet.");
-        StringBuilder sb = new StringBuilder("&6Kits:");
+        if (names.isEmpty()) return ok(c, Msg.get("kits.none", "&7There are no kits yet."));
+        StringBuilder sb = new StringBuilder(Msg.get("kits.list_head", "&6Kits:"));
         boolean any = false;
         for (String n : names) {
             Kit k = Kits.get(n);
             if (p != null && !Kits.allowed(p, n, k)) continue;
             any = true;
-            sb.append("\n&7- &f").append(n).append(" &8(").append(Kits.timeText(k.cooldown)).append(k.locked ? ", locked" : "").append(")");
+            sb.append("\n").append((k.locked ? Msg.get("kits.list_entry_locked", "&7- &f{kit} &8({time}, locked)", "kit", n, "time", Kits.timeText(k.cooldown))
+                    : Msg.get("kits.list_entry", "&7- &f{kit} &8({time})", "kit", n, "time", Kits.timeText(k.cooldown))));
             if (p != null) {
                 long left = Kits.waitLeft(p.getUUID(), n, k);
-                sb.append(left == 0 ? " &aready" : left < 0 ? " &7claimed" : " &e" + Kits.timeText(left));
+                sb.append(left == 0 ? Msg.get("kits.ready", " &aready") : left < 0 ? Msg.get("kits.claimed", " &7claimed")
+                        : Msg.get("kits.waiting", " &e{time}", "time", Kits.timeText(left)));
             }
         }
-        if (!any) return ok(c, "&7There are no kits you can use.");
+        if (!any) return ok(c, Msg.get("kits.none_usable", "&7There are no kits you can use."));
         return ok(c, sb.toString());
     }
 
@@ -120,31 +122,33 @@ public final class KitCommand {
     private static int create(CommandContext<CommandSourceStack> c, boolean locked) {
         ServerPlayer p = c.getSource().getPlayer();
         String name = arg(c);
-        if (!Kits.VALID_NAME.matcher(name).matches()) return fail(c, "Kit names use a-z, 0-9, _ and - (max 32).");
+        if (!Kits.VALID_NAME.matcher(name).matches()) return fail(c, Msg.get("kits.bad_name", "Kit names use a-z, 0-9, _ and - (max 32)."));
         if (java.util.Set.of("list", "create", "delete", "give", "reset").contains(name))
-            return fail(c, "\"" + name + "\" is a /kit command word. Pick another name.");
+            return fail(c, Msg.get("kits.reserved", "\"{kit}\" is a /kit command word. Pick another name.", "kit", name));
         Long cd = Kits.parseCooldown(StringArgumentType.getString(c, "cooldown"));
-        if (cd == null) return fail(c, "Cooldown must be once, none, or a time like 30s, 10m, 2h, 1d.");
+        if (cd == null) return fail(c, Msg.get("kits.bad_cooldown", "Cooldown must be once, none, or a time like 30s, 10m, 2h, 1d."));
         Kit kit = new Kit();
         kit.cooldown = cd;
         kit.locked = locked;
         kit.items = Kits.fromInventory(p);
-        if (kit.items.isEmpty()) return fail(c, "Your inventory is empty. Put the kit items in your inventory first.");
+        if (kit.items.isEmpty()) return fail(c, Msg.get("kits.empty", "Your inventory is empty. Put the kit items in your inventory first."));
         boolean replaced = Kits.get(name) != null;
         Kits.save(name, kit);
         com.tac5studios.elementsnexus.moderation.StaffLog.add(c.getSource(), replaced ? "kit update" : "kit create", null, name, null, null);
-        return ok(c, "&aKit " + name + (replaced ? " updated" : " created") + " with " + kit.items.size()
-                + " items &7(" + Kits.timeText(cd) + (locked ? ", needs nexus.kit." + name : ", everyone") + ").");
+        String who = locked ? Msg.get("kits.who_locked", "needs nexus.kit.{kit}", "kit", name) : Msg.get("kits.who_everyone", "everyone");
+        return ok(c, replaced
+                ? Msg.get("kits.updated", "&aKit {kit} updated with {count} items &7({time}, {who}).", "kit", name, "count", kit.items.size(), "time", Kits.timeText(cd), "who", who)
+                : Msg.get("kits.created", "&aKit {kit} created with {count} items &7({time}, {who}).", "kit", name, "count", kit.items.size(), "time", Kits.timeText(cd), "who", who));
     }
 
     // ---------- /kit delete ----------
 
     private static int delete(CommandContext<CommandSourceStack> c) {
         String name = arg(c);
-        if (Kits.get(name) == null) return fail(c, "There is no kit called " + name + ".");
+        if (Kits.get(name) == null) return fail(c, Msg.get("kits.missing", "There is no kit called {kit}.", "kit", name));
         Kits.delete(name);
         com.tac5studios.elementsnexus.moderation.StaffLog.add(c.getSource(), "kit delete", null, name, null, null);
-        return ok(c, "&aKit " + name + " deleted.");
+        return ok(c, Msg.get("kits.deleted", "&aKit {kit} deleted.", "kit", name));
     }
 
     // ---------- /kit give / reset ----------
@@ -152,18 +156,18 @@ public final class KitCommand {
     private static int give(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         String name = arg(c);
         Kit kit = Kits.get(name);
-        if (kit == null) return fail(c, "There is no kit called " + name + ".");
+        if (kit == null) return fail(c, Msg.get("kits.missing", "There is no kit called {kit}.", "kit", name));
         ServerPlayer to = EntityArgument.getPlayer(c, "player");
         int n = Kits.give(to, kit);
-        to.sendSystemMessage(Text.color("&aYou got the " + name + " kit."));
-        return ok(c, "&aGave the " + name + " kit to " + to.getGameProfile().getName() + " &7(" + n + " items).");
+        to.sendSystemMessage(Text.color(Msg.get("kits.given_you", "&aYou got the {kit} kit.", "kit", name)));
+        return ok(c, Msg.get("kits.gave", "&aGave the {kit} kit to {player} &7({count} items).", "kit", name, "player", to.getGameProfile().getName(), "count", n));
     }
 
     private static int reset(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         String name = arg(c);
         ServerPlayer to = EntityArgument.getPlayer(c, "player");
         Kits.clearClaim(to.getUUID(), name);
-        return ok(c, "&a" + to.getGameProfile().getName() + " can claim the " + name + " kit again.");
+        return ok(c, Msg.get("kits.reset", "&a{player} can claim the {kit} kit again.", "player", to.getGameProfile().getName(), "kit", name));
     }
 
     private static String arg(CommandContext<CommandSourceStack> c) {
@@ -176,7 +180,7 @@ public final class KitCommand {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

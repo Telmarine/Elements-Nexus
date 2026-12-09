@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.hooks;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.ElementsNexus;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.WaystonesConfig;
@@ -87,7 +88,7 @@ public final class WaystoneRules {
         if (!isWaystoneBlock(e.getPlacedBlock()) || !denied(level.dimension(), "place") || bypass(p)) return;
         e.setCanceled(true);
         p.containerMenu.sendAllDataToRemote(); // put the item back on the player's screen
-        p.displayClientMessage(Text.color("&cWaystones can't be placed in " + world(level.dimension()) + "."), true);
+        p.displayClientMessage(Text.color(Msg.get("waystones.no_place", "&cWaystones can't be placed in {world}.", "world", world(level.dimension()))), true);
     }
 
     // ---------- activating ----------
@@ -102,7 +103,7 @@ public final class WaystoneRules {
             if (ws.isEmpty()) ws = (Optional<?>) getWaystoneAt.invoke(null, level, e.getPos().below()); // top half
             if (ws.isEmpty() || (boolean) isActivated.invoke(null, p, ws.get())) return; // already known: normal use
             e.setCanceled(true);
-            p.displayClientMessage(Text.color("&cWaystones can't be activated in " + world(level.dimension()) + "."), true);
+            p.displayClientMessage(Text.color(Msg.get("waystones.no_activate", "&cWaystones can't be activated in {world}.", "world", world(level.dimension()))), true);
         } catch (Exception ex) {
             ElementsNexus.LOGGER.warn("[Nexus] Could not check a waystone: {}", ex.toString());
         }
@@ -161,8 +162,8 @@ public final class WaystoneRules {
                     ResourceKey<Level> to = (ResourceKey<Level>) getDimension.invoke(target);
                     ResourceKey<Level> from = entity.level().dimension();
                     String why = null;
-                    if (denied(from, "from")) why = "You can't use waystones to leave " + world(from) + ".";
-                    else if (to != null && denied(to, "to")) why = "Waystones can't take you to " + world(to) + ".";
+                    if (denied(from, "from")) why = Msg.get("waystones.no_leave", "You can't use waystones to leave {world}.", "world", world(from));
+                    else if (to != null && denied(to, "to")) why = Msg.get("waystones.no_enter", "Waystones can't take you to {world}.", "world", world(to));
                     if (why == null) return;
                     ((ICancellableEvent) e).setCanceled(true);
                     if (p != null) p.sendSystemMessage(Text.color("&c" + why));

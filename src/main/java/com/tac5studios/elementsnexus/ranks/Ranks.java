@@ -53,21 +53,14 @@ public final class Ranks {
 
     // ---------- setup ----------
 
-    /** Make sure a default rank exists. Called when the server starts. */
+    /** If ranks exist but none is the default, the lowest-priority rank becomes it. No rank is ever created. */
     public static void ensureDefault() {
         if (defaultRankName() != null) return;
-        if (!store().has(RANKS, "member")) {
-            Rank r = new Rank();
-            r.prefix = "&7[Member] ";
-            r.isDefault = true;
-            store().put(RANKS, "member", r);
-            ElementsNexus.LOGGER.info("[Nexus] Created the starting rank 'member' (default).");
-        } else {
-            Rank r = rank("member");
-            r.isDefault = true;
-            store().put(RANKS, "member", r);
-        }
-        changed();
+        List<String> n = names();
+        if (n.isEmpty()) return;
+        String low = n.get(n.size() - 1);
+        setDefault(low);
+        ElementsNexus.LOGGER.info("[Nexus] No default rank was set; '{}' is now the default.", low);
     }
 
     // ---------- ranks ----------
@@ -239,7 +232,7 @@ public final class Ranks {
     }
 
     /** Most exact match in one list. TRUE / FALSE / null (no match). */
-    static Boolean match(List<String> entries, String node) {
+    public static Boolean match(List<String> entries, String node) {
         int best = -1;
         Boolean result = null;
         for (String e : entries) {

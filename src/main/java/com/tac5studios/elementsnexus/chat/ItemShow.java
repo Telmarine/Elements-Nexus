@@ -1,12 +1,12 @@
 package com.tac5studios.elementsnexus.chat;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TomlFile;
 import com.tac5studios.elementsnexus.perms.Perm;
 import com.tac5studios.elementsnexus.util.Fancy;
 import com.tac5studios.elementsnexus.util.Text;
 import com.tac5studios.elementsnexus.vanish.Vanish;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -97,11 +97,11 @@ public final class ItemShow {
         if (!(menu instanceof InventoryMenu) && !file().bool("item_display.any_container", false)) return false;
 
         if (Vanish.isVanished(p)) {
-            p.sendSystemMessage(Component.literal("You can't show items while vanished.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.item_vanished", "&cYou can't show items while vanished.")));
             return true;
         }
         if (Chat.muted.test(p)) {
-            p.sendSystemMessage(Component.literal("You are muted.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.muted", "&cYou are muted.")));
             return true;
         }
         String blocked = Chat.publicBlocked.apply(p);
@@ -115,7 +115,7 @@ public final class ItemShow {
         Long last = LAST_SHOW.get(p.getUUID());
         if (!staff && secs > 0 && last != null && now - last < secs * 1000L) {
             long left = (secs * 1000L - (now - last) + 999) / 1000;
-            p.sendSystemMessage(Component.literal("Wait " + left + "s before showing another item.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.item_wait", "&cWait {seconds}s before showing another item.", "seconds", left)));
             return true;
         }
         LAST_SHOW.put(p.getUUID(), now);

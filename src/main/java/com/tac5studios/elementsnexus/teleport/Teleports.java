@@ -1,12 +1,11 @@
 package com.tac5studios.elementsnexus.teleport;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TeleportConfig;
 import com.tac5studios.elementsnexus.perms.Perm;
 import com.tac5studios.elementsnexus.util.Text;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -49,7 +48,7 @@ public final class Teleports {
     public static void go(ServerPlayer p, Spot to, String what) {
         String no = blocked.apply(p);
         if (no != null) {
-            p.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color("&c" + no));
             return;
         }
         boolean safety = Features.on("teleport_safety") && !Perm.has(p, Perm.TELEPORT_BYPASS);
@@ -60,7 +59,7 @@ public final class Teleports {
             if (lock > 0 && last != null) {
                 long left = (last + lock * 20L - tick + 19) / 20;
                 if (left > 0) {
-                    p.sendSystemMessage(Component.literal("You were just in a fight. Try again in " + left + "s.").withStyle(ChatFormatting.RED));
+                    p.sendSystemMessage(Text.color(Msg.get("teleport.combat", "&cYou were just in a fight. Try again in {seconds}s.", "seconds", left)));
                     return;
                 }
             }
@@ -72,7 +71,7 @@ public final class Teleports {
             return;
         }
         PENDING.put(p.getUUID(), new Pending(to, what, p.position(), tick + warm * 20L));
-        p.sendSystemMessage(Text.color("&7Teleporting to " + what + " in " + warm + "s. Don't move."));
+        p.sendSystemMessage(Text.color(Msg.get("teleport.warmup", "&7Teleporting to {place} in {seconds}s. Don't move.", "place", what, "seconds", warm)));
     }
 
     /** Teleport right away. Returns false if the world doesn't exist. */
@@ -85,12 +84,12 @@ public final class Teleports {
         ResourceLocation id = ResourceLocation.tryParse(to.dim());
         ServerLevel level = id == null ? null : p.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (level == null) {
-            p.sendSystemMessage(Component.literal("That place is in a world that no longer exists.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("teleport.world_gone", "&cThat place is in a world that no longer exists.")));
             return false;
         }
         rememberBack(p);
         p.teleportTo(level, to.x(), to.y(), to.z(), to.yaw(), to.pitch());
-        if (say) p.sendSystemMessage(Text.color("&aTeleported to " + what + "."));
+        if (say) p.sendSystemMessage(Text.color(Msg.get("teleport.done", "&aTeleported to {place}.", "place", what)));
         return true;
     }
 
@@ -121,14 +120,14 @@ public final class Teleports {
             }
             if (p.position().distanceToSqr(w.start()) > 0.25) { // moved more than half a block
                 it.remove();
-                p.sendSystemMessage(Component.literal("Teleport cancelled because you moved.").withStyle(ChatFormatting.RED));
+                p.sendSystemMessage(Text.color(Msg.get("teleport.cancel_moved", "&cTeleport cancelled because you moved.")));
                 continue;
             }
             if (tick >= w.due()) {
                 it.remove();
                 String no = blocked.apply(p); // frozen or jailed during the warm-up
                 if (no != null) {
-                    p.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
+                    p.sendSystemMessage(Text.color("&c" + no));
                     continue;
                 }
                 now(p, w.to(), w.what());
@@ -140,7 +139,7 @@ public final class Teleports {
     public static void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer hurt)) return;
         if (PENDING.remove(hurt.getUUID()) != null) {
-            hurt.sendSystemMessage(Component.literal("Teleport cancelled because you were hurt.").withStyle(ChatFormatting.RED));
+            hurt.sendSystemMessage(Text.color(Msg.get("teleport.cancel_hurt", "&cTeleport cancelled because you were hurt.")));
         }
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof ServerPlayer hitter && hitter != hurt) {
@@ -148,7 +147,7 @@ public final class Teleports {
             LAST_FIGHT.put(hitter.getUUID(), tick);
             // Attacking a player also cancels your own waiting teleport.
             if (PENDING.remove(hitter.getUUID()) != null) {
-                hitter.sendSystemMessage(Component.literal("Teleport cancelled because you are in a fight.").withStyle(ChatFormatting.RED));
+                hitter.sendSystemMessage(Text.color(Msg.get("teleport.cancel_fight", "&cTeleport cancelled because you are in a fight.")));
             }
         }
     }

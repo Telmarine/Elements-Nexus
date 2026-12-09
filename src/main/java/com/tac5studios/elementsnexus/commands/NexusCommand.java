@@ -121,6 +121,16 @@ public final class NexusCommand {
                     return 1;
                 });
 
+        if (Features.on("editor")) {
+            root.then(Commands.literal("editor").requires(s -> Perm.has(s, Perm.EDITOR))
+                    .executes(c -> com.tac5studios.elementsnexus.editor.EditorSession.open(c.getSource()))
+                    .then(Commands.literal("close").executes(c -> {
+                        boolean was = com.tac5studios.elementsnexus.editor.EditorSession.isOpen();
+                        com.tac5studios.elementsnexus.editor.EditorSession.close(true);
+                        c.getSource().sendSuccess(() -> Text.color(was ? "&7Editor session closed. Its link no longer works." : "&7No editor session is open."), false);
+                        return 1;
+                    })));
+        }
         if (Features.on("admin", "reload")) {
             root.then(Commands.literal("reload").executes(c -> {
                 String reply = NexusReload.run(c.getSource().getServer());

@@ -244,9 +244,10 @@ format = "{rank} {player}"
 - Player toggle: `/sidepanel` (on/off for yourself, remembered across logins) — node `nexus.sidepanel.toggle` (P). Server default on/off set in sidepanel.toml.
 
 ## Messages file (config/elements_nexus/messages.toml)
-- Every player-facing message in one commented file: errors, confirmations, mod notices ("You have been muted for {time}"), help text.
-- Each entry: comment saying when it shows + the placeholders it accepts. Server owners can reword or translate anything.
-- Empty string = message disabled (documented in the file header).
+- Player-facing text in one file, grouped by command (`[homes]`, `[warps]`, `[teleport]`, `[tpa]`, `[kits]`, `[chat]`, `[nick]`, `[help]`, `[rules]`, `[pvp]`, `[phantoms]`, `[sidepanel]`, `[vanish]`, `[link]`, `[vote]`, `[live]`, `[mod]`, `[history]`, `[waystones]`, `[elytra]`, `[general]` for shared lines): errors, confirmations, moderation notices and kick/ban screens.
+- Words in `{braces}` are filled in by Nexus. Server owners can reword, recolor or translate anything; `/nexus reload` applies it.
+- A line missing from the file uses the built-in text, so older messages.toml files keep working without changes.
+- Admin tools (`/rank`, `/holo`, `/nexus`, `/restartwarn`, the dragon commands) keep their text in the mod. Entity and block limit messages stay in limits.toml, AFK messages in afk.toml.
 
 ## Join / leave / first-join messages & MOTD (in messages.toml + motd section)
 - `join`, `leave`, `first_join` (once per new player), each with its own switch; empty = off; `vanilla` keyword = keep Minecraft's default line.
@@ -434,6 +435,9 @@ Placeholder keys: `{player}` `{rank}` `{title}` `{balance}` `{online}`. `{online
 ### Small fixes
 - `/rank group perm` value-node examples are generic (`othermod.max_claims=200`) instead of naming one mod.
 
+## Short node names
+- `/rank group perm add` with a node no mod registers, when exactly one registered node ends with it (e.g. a mod that registers its nodes with its mod id first), is refused with "Did you mean <full node>?", keeping any `=value`. Wildcards and `-` (deny) entries are not checked.
+
 ## Go-live announcements
 - Announces a creator's stream in game (clickable link) and in a public Discord go-live channel. Only registered creators are ever announced.
 - Creators: one file per creator in `config/elements_nexus/creators/<name>.toml` with `player`, `links` (list, e.g. `"twitch.tv/name"`, `"youtube.com/@name"`) and `enabled`. Files can be made or edited by hand, then `/nexus reload`; they're also read at server start.
@@ -444,3 +448,31 @@ Placeholder keys: `{player}` `{rank}` `{title}` `{balance}` `{online}`. `{online
 - `[live] cooldown_minutes` (default 30): the same creator isn't announced again within this time, from either source.
 - discord.toml: `[channels] live` (feed, empty = only /live) and `go_live` (public channel, empty = in game only); `[format] live_to_game` (default `&d&l[LIVE] &f{player} is live! &7{message} &d{link}`) and `live_to_discord` (default `:red_circle: **{player}** is live! {message}` + new line + `{link}`). `{message}` = the alert's text or embed title with pings, emoji, links and markdown taken out (empty for /live).
 - Switch `live_alerts` under `[discord]` in features.toml (off by default). For the feed the bot needs read access to the feed channel and "Message Content Intent"; for go_live it needs send access.
+
+## Web editor
+
+`/nexus editor` (node `nexus.editor`, OP 4 by default) opens a session in the web editor. Switch: features.toml `[editor] enabled`; settings in `editor.toml`.
+
+- **Flow:** Nexus packs the ranks, the players who have a rank (plus everyone online) and every registered permission node, encrypts them (AES-GCM, new key per session) and uploads them to the relay. The owner gets a clickable link; the key is in the link's `#` part, so the relay never sees readable data. The page decrypts, the owner edits, and Save sends the changes back encrypted, once. Nexus checks the relay every few seconds (`check_seconds`) and applies the Save as soon as it arrives.
+- **Links:** work once, lock to the first device that opens them, close after Save and expire after `session_minutes` (15). One session at a time; `/nexus editor` again replaces the open one, `/nexus editor close` ends it. The relay allows one new session per minute per server.
+- **Layout:** player ranks form a ladder and each inherits the rank below; staff ranks never inherit. Staff ranks have an access tier: staff (moderation and staff-assist nodes), OP 3 (admin nodes) or OP 4 (everything).
+- **Node tiers:** Nexus nodes use their own defaults (player, staff, OP 3, OP 4). Other mods' nodes: allowed by default = player; otherwise guessed from the node name (admin/reload/config... = OP 3, mod/bypass/kick... = staff). Mods listed in `editor.toml [locked_mods]` are OP 3 or OP 4 only. Nexus refuses any grant above a rank's tier when a Save is applied, whatever the page sent.
+- **First use:** the ranks are moved to this layout once. Every node each rank decides is checked before and after, and any difference is written into the rank, so nobody gains or loses anything. A backup is always taken first (`world/elements_nexus/editor_backups/`).
+- **Saving:** only what was changed on the page is applied, on top of the ranks as they are now. A node changed in game while the page was open keeps the in-game value and is listed in the result. Wildcards and nodes no mod registers stay in the rank untouched. Each Save goes to the staff log and the Discord staff channel.
+- **Backups:** features.toml `[editor] backups` (off by default) keeps a copy of the ranks before each Save; `backups_kept` (5) sets how many.
+- **Own hosting:** `page_url` and `relay_url` point at the public page and relay; servers can run their own copies (page: GitHub Pages, relay: Cloudflare Worker + R2). With a different relay the link carries `?relay=`.
+- **No relay:** if the relay can't be reached, `/nexus editor` says so; the `/rank` commands keep working.
+
+## Block limits
+
+Per-chunk limits on laggy blocks players place. Switch: features.toml `[block_limits] enabled` (off by default); numbers in limits.toml `[blocks]`, -1 = no limit.
+
+- Built in: hoppers (32), observers (32), pistons and sticky pistons (32), comparators (64), repeaters (64), droppers and dispensers (32), redstone lamps (64), furnaces, blast furnaces and smokers (32), beacons (4), spawners (4).
+- `custom`: any block id or block tag, e.g. `["create:mechanical_drill=16", "#minecraft:shulker_boxes=32"]`.
+- Only new placements are refused (action bar message, limits.toml `[messages] blocks`); nothing already placed is removed.
+- `nexus.limits.bypass` (staff) ignores the limits.
+- Turns itself off when Elements: Claims is installed (overlap guard), since Claims has the same limits.
+
+## Team tag hover
+
+Hovering `{team}` in chat (public chat, team chat and ally chat) shows the team's details. chat.toml `[teams] hover` sets the lines; placeholders `{name} {tag} {leader} {members} {online} {allies} {level} {score}`. A line is left out when the team mod doesn't give one of its values (Elements: Teams gives all of them; FTB Teams name, leader and members; Argonauts name and members). Empty list = no hover. Servers whose chat.toml has no `hover` key get the default lines.

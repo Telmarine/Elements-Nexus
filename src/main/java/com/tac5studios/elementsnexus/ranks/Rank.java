@@ -25,6 +25,10 @@ public class Rank {
     public List<String> onPromote = new ArrayList<>();
     /** Announce rank-ups to this rank in game and on Discord. */
     public boolean announce = true;
+    /** Staff rank. Staff ranks never inherit and can be given staff, admin or owner nodes (set in the web editor). */
+    public boolean staff = false;
+    /** Access tier of a staff rank: 0 = staff, 3 = senior admin (OP 3 nodes), 4 = owner (every node). */
+    public int op = 0;
     /** Players with no rank get the default rank. */
     @SerializedName("default")
     public boolean isDefault = false;

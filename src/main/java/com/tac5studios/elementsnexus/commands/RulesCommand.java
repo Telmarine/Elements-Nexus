@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -51,25 +52,25 @@ public final class RulesCommand {
                                     .executes(c -> {
                                         String rule = StringArgumentType.getString(c, "rule");
                                         Rules.list().add(rule);
-                                        return saved(c, "rules add", "&aAdded rule " + Rules.list().size() + ".", rule);
+                                        return saved(c, "rules add", Msg.get("rules.added", "&aAdded rule {number}.", "number", Rules.list().size()), rule);
                                     })))
                     .then(Commands.literal("set")
                             .then(Commands.argument("number", IntegerArgumentType.integer(1))
                                     .then(Commands.argument("rule", StringArgumentType.greedyString())
                                             .executes(c -> {
                                                 int n = IntegerArgumentType.getInteger(c, "number");
-                                                if (n > Rules.list().size()) return fail(c, "There is no rule " + n + ".");
+                                                if (n > Rules.list().size()) return fail(c, Msg.get("rules.missing", "There is no rule {number}.", "number", n));
                                                 String rule = StringArgumentType.getString(c, "rule");
                                                 Rules.list().set(n - 1, rule);
-                                                return saved(c, "rules set", "&aChanged rule " + n + ".", n + ": " + rule);
+                                                return saved(c, "rules set", Msg.get("rules.changed", "&aChanged rule {number}.", "number", n), n + ": " + rule);
                                             }))))
                     .then(Commands.literal("remove")
                             .then(Commands.argument("number", IntegerArgumentType.integer(1))
                                     .executes(c -> {
                                         int n = IntegerArgumentType.getInteger(c, "number");
-                                        if (n > Rules.list().size()) return fail(c, "There is no rule " + n + ".");
+                                        if (n > Rules.list().size()) return fail(c, Msg.get("rules.missing", "There is no rule {number}.", "number", n));
                                         String old = Rules.list().remove(n - 1);
-                                        return saved(c, "rules remove", "&aRemoved rule " + n + ".", n + ": " + old);
+                                        return saved(c, "rules remove", Msg.get("rules.removed", "&aRemoved rule {number}.", "number", n), n + ": " + old);
                                     })))
                     .then(Commands.literal("move")
                             .then(Commands.argument("number", IntegerArgumentType.integer(1))
@@ -78,14 +79,14 @@ public final class RulesCommand {
                                                 int n = IntegerArgumentType.getInteger(c, "number");
                                                 int to = IntegerArgumentType.getInteger(c, "to");
                                                 List<String> l = Rules.list();
-                                                if (n > l.size() || to > l.size()) return fail(c, "There are only " + l.size() + " rules.");
+                                                if (n > l.size() || to > l.size()) return fail(c, Msg.get("rules.only", "There are only {count} rules.", "count", l.size()));
                                                 l.add(to - 1, l.remove(n - 1));
-                                                return saved(c, "rules move", "&aMoved rule " + n + " to " + to + ".", n + " -> " + to);
+                                                return saved(c, "rules move", Msg.get("rules.moved", "&aMoved rule {number} to {to}.", "number", n, "to", to), n + " -> " + to);
                                             }))))
                     .then(Commands.literal("reload")
                             .executes(c -> {
                                 Rules.load();
-                                return ok(c, "&aReloaded rules.toml (" + Rules.list().size() + " rules).");
+                                return ok(c, Msg.get("rules.reloaded", "&aReloaded rules.toml ({count} rules).", "count", Rules.list().size()));
                             })));
         }
         d.register(root);
@@ -93,10 +94,10 @@ public final class RulesCommand {
 
     private static int show(CommandContext<CommandSourceStack> c, int page) {
         List<String> l = Rules.list();
-        if (l.isEmpty()) return fail(c, "There are no rules set.");
+        if (l.isEmpty()) return fail(c, Msg.get("rules.none", "There are no rules set."));
         int per = Rules.perPage();
         int pages = (l.size() + per - 1) / per;
-        if (page > pages) return fail(c, "There are only " + pages + " pages.");
+        if (page > pages) return fail(c, Msg.get("general.pages", "There are only {pages} pages.", "pages", pages));
 
         MutableComponent out = Component.empty();
         boolean first = true;
@@ -110,9 +111,9 @@ public final class RulesCommand {
             out.append(Text.color(Rules.line().replace("{number}", String.valueOf(i + 1)).replace("{rule}", l.get(i))));
         }
         if (pages > 1) {
-            out.append("\n").append(Text.color("&7Page " + page + "/" + pages + " "));
+            out.append("\n").append(Text.color(Msg.get("general.page", "&7Page {page}/{pages} ", "page", page, "pages", pages)));
             if (page < pages) {
-                out.append(Text.color("&e[Next]").withStyle(s -> s.withClickEvent(
+                out.append(Text.color(Msg.get("general.next_button", "&e[Next]")).withStyle(s -> s.withClickEvent(
                         new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rules " + (page + 1)))));
             }
         }
@@ -124,7 +125,7 @@ public final class RulesCommand {
     private static int saved(CommandContext<CommandSourceStack> c, String action, String msg, String detail) {
         if (!Rules.save()) {
             Rules.load(); // undo the change in memory
-            return fail(c, "Could not save rules.toml. Check the console.");
+            return fail(c, Msg.get("rules.save_failed", "Could not save rules.toml. Check the console."));
         }
         StaffLog.add(c.getSource(), action, null, null, detail, null);
         return ok(c, msg);
@@ -136,7 +137,7 @@ public final class RulesCommand {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

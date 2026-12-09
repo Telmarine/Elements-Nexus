@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.perms.Perm;
@@ -22,7 +23,7 @@ public final class VoteCommand {
                 .requires(s -> Perm.has(s, Perm.VOTE))
                 .executes(c -> {
                     if (Vote.lines().isEmpty()) {
-                        c.getSource().sendFailure(Component.literal("There are no vote sites set."));
+                        c.getSource().sendFailure(Text.color(Msg.get("vote.none", "There are no vote sites set.")));
                         return 0;
                     }
                     MutableComponent out = Component.empty();

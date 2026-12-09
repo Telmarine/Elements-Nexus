@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.moderation;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.chat.Chat;
 import com.tac5studios.elementsnexus.chat.ChatFilter;
 import com.tac5studios.elementsnexus.config.Features;
@@ -9,8 +10,6 @@ import com.tac5studios.elementsnexus.storage.Storage;
 import com.tac5studios.elementsnexus.teleport.Teleports;
 import com.tac5studios.elementsnexus.teleport.Teleports.Spot;
 import com.tac5studios.elementsnexus.util.Text;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -38,8 +37,8 @@ public final class Moderation {
         Chat.publicBlocked = p -> JAILED.contains(p.getUUID()) && ModerationConfig.JAIL_BLOCKS_CHAT.get()
                 ? ModerationConfig.JAIL_NOTICE.get() : null;
         Teleports.blocked = p -> {
-            if (Features.on("moderation", "freeze") && FROZEN_AT.containsKey(p.getUUID())) return "You are frozen.";
-            if (Punish.isJailed(p)) return "You can't teleport while in jail.";
+            if (Features.on("moderation", "freeze") && FROZEN_AT.containsKey(p.getUUID())) return Msg.get("mod.frozen_teleport", "You are frozen.");
+            if (Punish.isJailed(p)) return Msg.get("mod.jail_teleport", "You can't teleport while in jail.");
             return null;
         };
     }
@@ -116,7 +115,7 @@ public final class Moderation {
         p.connection.send(new net.minecraft.network.protocol.game.ClientboundClearTitlesPacket(true)); // take the jail text off their screen
         if (back != null) Teleports.now(p, back, "where you were");
         Storage.get().remove("back", p.getUUID().toString()); // so /back can't lead into the jail
-        p.sendSystemMessage(Text.color("&aYou are out of jail."));
+        p.sendSystemMessage(Text.color(Msg.get("mod.out_of_jail", "&aYou are out of jail.")));
     }
 
     // ---------- every tick ----------
@@ -181,7 +180,7 @@ public final class Moderation {
         if (d.frozen && Features.on("moderation", "freeze")) {
             FROZEN_AT.put(p.getUUID(), p.position());
             FROZEN_DIM.put(p.getUUID(), p.level().dimension());
-            p.sendSystemMessage(Component.literal("You are frozen.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("mod.frozen", "&cYou are frozen.")));
         }
         if (d.jail != null && Features.on("moderation", "jail")) {
             if (!d.jail.active()) release(p);
@@ -228,14 +227,14 @@ public final class Moderation {
      */
     public static List<String> checkWriting(ServerPlayer p, List<String> lines) {
         if (Features.on("moderation", "mute") && Punish.isMuted(p)) {
-            p.sendSystemMessage(Component.literal("You can't write on signs or in books while muted.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("mod.muted_signs", "&cYou can't write on signs or in books while muted.")));
             return null;
         }
         if (!Features.on("chat", "filter") || Perm.has(p, ChatFilter.bypassNode())) return lines;
         String all = String.join(" ", lines);
         ChatFilter.Result r = ChatFilter.check(all);
         if (r.kind() == ChatFilter.Kind.BLOCK) {
-            p.sendSystemMessage(Component.literal("That text was not saved. Please keep it friendly.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("mod.filtered_text", "&cThat text was not saved. Please keep it friendly.")));
             return null;
         }
         if (r.kind() == ChatFilter.Kind.OK) return lines;

@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.perms.Perm;
@@ -19,7 +20,7 @@ public final class SidePanelCommand {
                 .requires(s -> s.getPlayer() != null && Perm.has(s, Perm.SIDEPANEL))
                 .executes(c -> {
                     boolean on = SidePanel.toggle(c.getSource().getPlayer());
-                    c.getSource().sendSuccess(() -> Text.color(on ? "&7Side panel &fon&7." : "&7Side panel &foff&7."), false);
+                    c.getSource().sendSuccess(() -> Text.color(on ? Msg.get("sidepanel.on", "&7Side panel &fon&7.") : Msg.get("sidepanel.off", "&7Side panel &foff&7.")), false);
                     return 1;
                 }));
     }

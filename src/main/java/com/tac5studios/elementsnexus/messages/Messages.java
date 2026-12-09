@@ -2,16 +2,13 @@ package com.tac5studios.elementsnexus.messages;
 
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TomlFile;
-import com.tac5studios.elementsnexus.nick.Nick;
-import com.tac5studios.elementsnexus.tablist.Tablist;
 import com.tac5studios.elementsnexus.util.Fancy;
 import com.tac5studios.elementsnexus.util.Text;
-import com.tac5studios.elementsnexus.vanish.Vanish;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 
-/** Join, leave, first-join and MOTD messages from messages.toml. */
+/** messages.toml: join, leave, first-join and MOTD messages, plus the player-facing command text (see Msg). */
 public final class Messages {
 
     private static final TomlFile FILE = new TomlFile("messages.toml");
@@ -20,6 +17,11 @@ public final class Messages {
 
     public static void load() {
         FILE.load();
+    }
+
+    /** A line from messages.toml, or the built-in default when the server's file doesn't have it. */
+    static String raw(String key, String def) {
+        return FILE.str(key, def);
     }
 
     /** True the first time a player ever joins (no play time recorded yet). */

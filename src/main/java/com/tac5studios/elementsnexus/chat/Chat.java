@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.chat;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TomlFile;
 import com.tac5studios.elementsnexus.perms.Perm;
@@ -68,7 +69,7 @@ public final class Chat {
         }
         if (muted.test(p)) {
             event.setCanceled(true);
-            p.sendSystemMessage(Component.literal("You are muted.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.muted", "&cYou are muted.")));
             return;
         }
         String blocked = publicBlocked.apply(p);
@@ -90,8 +91,7 @@ public final class Chat {
             ChatFilter.Result r = ChatFilter.check(text);
             if (r.kind() == ChatFilter.Kind.BLOCK) {
                 event.setCanceled(true);
-                p.sendSystemMessage(Component.literal("That message was not sent. Please keep chat friendly.")
-                        .withStyle(ChatFormatting.RED));
+                p.sendSystemMessage(Text.color(Msg.get("chat.filtered", "&cThat message was not sent. Please keep chat friendly.")));
                 if (ChatFilter.alertStaff()) StaffChat.alert(p.server, "&c[Filter] &f" + p.getGameProfile().getName() + "&7: " + raw);
                 return;
             }
@@ -108,7 +108,7 @@ public final class Chat {
         // Links
         if (!staff && !FILE.bool("links.players_can_post", true) && hasLink(text)) {
             event.setCanceled(true);
-            p.sendSystemMessage(Component.literal("You can't post links.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.no_links", "&cYou can't post links.")));
             return;
         }
 
@@ -138,11 +138,11 @@ public final class Chat {
         int secs = FILE.num("cooldown.seconds", 2);
         Long last = LAST_TIME.get(p.getUUID());
         if (secs > 0 && last != null && now - last < secs * 1000L) {
-            p.sendSystemMessage(Component.literal("Please wait a moment before chatting again.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.slow", "&cPlease wait a moment before chatting again.")));
             return false;
         }
         if (FILE.bool("cooldown.block_repeats", true) && raw.equalsIgnoreCase(LAST_TEXT.get(p.getUUID()))) {
-            p.sendSystemMessage(Component.literal("Please don't repeat the same message.").withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Text.color(Msg.get("chat.repeat", "&cPlease don't repeat the same message.")));
             return false;
         }
         LAST_TIME.put(p.getUUID(), now);
@@ -157,7 +157,7 @@ public final class Chat {
         String title = Features.on("chat", "title_scrolls_hook") ? TitleHook.title(p) : "";
         if (title.isEmpty() && FILE.bool("format.hide_empty_title", true)) fmt = dropEmptyTitle(fmt);
         fmt = fmt.replace("{rank}", rankPrefix(p))
-                .replace("{team}", TeamChat.piece(p))
+                .replace("{team}", TeamChat.MARK)
                 .replace("{title}", title)
                 .replace("{player}", com.tac5studios.elementsnexus.nick.Nick.display(p));
 
@@ -176,9 +176,9 @@ public final class Chat {
         }
 
         MutableComponent out = Component.empty();
-        MutableComponent head = Text.colorNoLinks(Fancy.apply(before, 0)); // holds the nickname
+        MutableComponent head = TeamChat.head(p, before); // holds the nickname and the team tag
         if (realNameHover) {
-            Component real = Text.color("&7Real name: &f" + p.getGameProfile().getName());
+            Component real = Text.color(Msg.get("chat.real_name_hover", "&7Real name: &f{name}", "name", p.getGameProfile().getName()));
             head = Component.empty().append(head).withStyle(s -> s.withHoverEvent(
                     new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, real)));
         }

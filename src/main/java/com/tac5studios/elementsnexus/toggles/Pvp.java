@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.toggles;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.TogglesConfig;
 import com.tac5studios.elementsnexus.storage.Storage;
@@ -53,12 +54,12 @@ public final class Pvp {
             int combat = TogglesConfig.PVP_COMBAT.get();
             Long fight = LAST_FIGHT.get(id);
             if (combat > 0 && fight != null && now - fight < combat * 1000L) {
-                return "You were just in a fight. Try again in " + ((combat * 1000L - (now - fight)) / 1000 + 1) + "s.";
+                return Msg.get("pvp.combat", "You were just in a fight. Try again in {seconds}s.", "seconds", (combat * 1000L - (now - fight)) / 1000 + 1);
             }
             int cd = TogglesConfig.PVP_COOLDOWN.get();
             Long last = LAST_CHANGE.get(id);
             if (cd > 0 && last != null && now - last < cd * 1000L) {
-                return "You changed PvP recently. Try again in " + ((cd * 1000L - (now - last)) / 1000 + 1) + "s.";
+                return Msg.get("pvp.cooldown", "You changed PvP recently. Try again in {seconds}s.", "seconds", (cd * 1000L - (now - last)) / 1000 + 1);
             }
         }
         if (on == TogglesConfig.PVP_DEFAULT_ON.get()) Storage.get().remove(COLLECTION, id.toString());
@@ -93,9 +94,9 @@ public final class Pvp {
         if (attacker == null || attacker == victim) return;
 
         String why = null;
-        if (!serverOn()) why = "PvP is turned off on this server.";
-        else if (!wants(attacker.getUUID())) why = "Your PvP is off. Turn it on with /pvp.";
-        else if (!wants(victim.getUUID())) why = victim.getGameProfile().getName() + " has PvP off.";
+        if (!serverOn()) why = Msg.get("pvp.blocked_server", "PvP is turned off on this server.");
+        else if (!wants(attacker.getUUID())) why = Msg.get("pvp.blocked_self", "Your PvP is off. Turn it on with /pvp.");
+        else if (!wants(victim.getUUID())) why = Msg.get("pvp.blocked_other", "{player} has PvP off.", "player", victim.getGameProfile().getName());
 
         if (why != null) {
             event.setCanceled(true);

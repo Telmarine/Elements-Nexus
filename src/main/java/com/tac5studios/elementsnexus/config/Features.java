@@ -47,6 +47,9 @@ public final class Features {
                 "rank_check", true, "/rank check - see if a player has a permission.",
                 "group_admin", true, "/rank group - create and edit ranks.");
 
+        section(b, "editor", "Web editor for ranks and permissions (/nexus editor, owner only). Settings in editor.toml.",
+                "backups", false, "Keep a copy of the ranks before each Save (how many in editor.toml).");
+
         section(b, "tablist", "The Tab key player list.",
                 "rank_tags", true, "Show rank tags in the list.",
                 "nametags", true, "Show rank tags above player heads.",
@@ -170,6 +173,8 @@ public final class Features {
                 "spawn_eggs", true, "Stop spawn eggs (players and dispensers) when the chunk is full.",
                 "spawners", true, "Stop spawners and trial spawners from adding mobs when the chunk is full.",
                 "placed", true, "Limit armor stands, item frames, paintings, minecarts, boats and the custom list.");
+
+        sectionOff(b, "block_limits", "Per-chunk limits on laggy blocks (hoppers, redstone, furnaces and more). Numbers go in limits.toml [blocks]. Only new placements are refused. Turned off by itself when Elements: Claims is installed (Claims' limits are used instead).");
 
         section(b, "help", "/help - lists only the commands you can use.");
 

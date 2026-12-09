@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -90,7 +91,7 @@ public final class ChatCommands {
     private static int msg(CommandContext<CommandSourceStack> c) {
         MinecraftServer server = c.getSource().getServer();
         ServerPlayer to = com.tac5studios.elementsnexus.vanish.Vanish.findVisible(c.getSource(), StringArgumentType.getString(c, "player"));
-        if (to == null) return fail(c, "That player is not online.");
+        if (to == null) return fail(c, Msg.get("general.not_online", "That player is not online."));
         return send(c, to, StringArgumentType.getString(c, "message"));
     }
 
@@ -98,7 +99,7 @@ public final class ChatCommands {
         ServerPlayer from = c.getSource().getPlayer();
         UUID last = REPLY.get(from.getUUID());
         ServerPlayer to = last == null ? null : c.getSource().getServer().getPlayerList().getPlayer(last);
-        if (to == null || com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(to, from)) return fail(c, "There is no one to reply to.");
+        if (to == null || com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(to, from)) return fail(c, Msg.get("chat.no_reply", "There is no one to reply to."));
         return send(c, to, StringArgumentType.getString(c, "message"));
     }
 
@@ -112,8 +113,8 @@ public final class ChatCommands {
         boolean staff = from == null || Perm.has(from, Perm.CHAT_STAFF);
 
         if (from != null) {
-            if (from == to) return fail(c, "You can't message yourself.");
-            if (Chat.muted.test(from)) return fail(c, "You are muted.");
+            if (from == to) return fail(c, Msg.get("chat.msg_self", "You can't message yourself."));
+            if (Chat.muted.test(from)) return fail(c, Msg.get("chat.muted", "&cYou are muted."));
             String jailNote = Chat.publicBlocked.apply(from);
             if (jailNote != null && !Perm.has(to, Perm.STAFFCHAT)) {
                 from.sendSystemMessage(Text.color(jailNote));
@@ -123,12 +124,12 @@ public final class ChatCommands {
                 ChatFilter.Result r = ChatFilter.check(text);
                 if (r.kind() == ChatFilter.Kind.BLOCK) {
                     if (ChatFilter.alertStaff()) StaffChat.alert(server, "&c[Filter] &f" + fromName + " &7(msg to " + toName + "): " + text);
-                    return fail(c, "That message was not sent. Please keep chat friendly.");
+                    return fail(c, Msg.get("chat.filtered", "&cThat message was not sent. Please keep chat friendly."));
                 }
                 text = r.text();
             }
             if (!staff && ChatData.of(to.getUUID()).ignores.contains(from.getUUID().toString())) {
-                return fail(c, toName + " is not taking messages from you.");
+                return fail(c, Msg.get("chat.ignored_by", "{player} is not taking messages from you.", "player", toName));
             }
             REPLY.put(from.getUUID(), to.getUUID());
         }
@@ -175,7 +176,7 @@ public final class ChatCommands {
         ChatData d = ChatData.of(p.getUUID());
         d.spy = !d.spy;
         d.save(p.getUUID());
-        return ok(c, d.spy ? "&aSocial spy on." : "&7Social spy off.");
+        return ok(c, d.spy ? Msg.get("chat.spy_on", "&aSocial spy on.") : Msg.get("chat.spy_off", "&7Social spy off."));
     }
 
     // ---------- /ignore ----------
@@ -183,14 +184,14 @@ public final class ChatCommands {
     private static int ignore(CommandContext<CommandSourceStack> c) {
         ServerPlayer me = c.getSource().getPlayer();
         var who = RankCommand.profile(c.getSource().getServer(), StringArgumentType.getString(c, "player"));
-        if (who.isEmpty()) return fail(c, "No Minecraft account with that name.");
+        if (who.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         UUID id = who.get().getId();
-        if (id.equals(me.getUUID())) return fail(c, "You can't ignore yourself.");
+        if (id.equals(me.getUUID())) return fail(c, Msg.get("chat.ignore_self", "You can't ignore yourself."));
         ChatData d = ChatData.of(me.getUUID());
         String key = id.toString();
         if (d.ignores.remove(key)) {
             d.save(me.getUUID());
-            return ok(c, "&7You are no longer ignoring " + who.get().getName() + ".");
+            return ok(c, Msg.get("chat.unignored", "&7You are no longer ignoring {player}.", "player", who.get().getName()));
         }
         // Same answer online or offline, so this can't be used to spot vanished staff.
         ServerPlayer online = c.getSource().getServer().getPlayerList().getPlayer(id);
@@ -200,20 +201,20 @@ public final class ChatCommands {
             var r = com.tac5studios.elementsnexus.ranks.Ranks.check(id, Perm.CHAT_STAFF);
             staff = r != null && r.allowed();
         }
-        if (staff) return fail(c, "You can't ignore staff.");
+        if (staff) return fail(c, Msg.get("chat.ignore_staff", "You can't ignore staff."));
         d.ignores.add(key);
         d.save(me.getUUID());
-        return ok(c, "&7You are now ignoring " + who.get().getName() + ". Use the same command again to stop.");
+        return ok(c, Msg.get("chat.ignored", "&7You are now ignoring {player}. Use the same command again to stop.", "player", who.get().getName()));
     }
 
     // ---------- /sc ----------
 
     private static int scToggle(CommandContext<CommandSourceStack> c) {
         ServerPlayer p = c.getSource().getPlayer();
-        if (p == null) return fail(c, "Use /sc <message> from the console.");
+        if (p == null) return fail(c, Msg.get("chat.sc_console", "Use /sc <message> from the console."));
         boolean on = Chat.STAFF_MODE.add(p.getUUID());
         if (!on) Chat.STAFF_MODE.remove(p.getUUID());
-        return ok(c, on ? "&cStaff chat mode on. &7Your chat now goes to staff only." : "&7Staff chat mode off.");
+        return ok(c, on ? Msg.get("chat.sc_on", "&cStaff chat mode on. &7Your chat now goes to staff only.") : Msg.get("chat.sc_off", "&7Staff chat mode off."));
     }
 
     private static int ok(CommandContext<CommandSourceStack> c, String msg) {
@@ -222,7 +223,7 @@ public final class ChatCommands {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

@@ -8,20 +8,22 @@ In this mod, I have added a Master Control File. Every feature and subcommand ha
 ## Features
 
 - **Ranks & permissions:** groups, inheritance, prefixes and `nexus.*` nodes. Nexus registers as the NeoForge permission handler, so other mods see your ranks. Ranks can also hand number values to other mods (`node=value`, e.g. claim limits). Rank-ups can run commands on promotion.
+- **Web editor:** `/nexus editor` (owner only) gives a one-time link to a page where ranks, permissions and players are edited in the browser. Every installed mod's permissions are listed under that mod, so nothing is typed by hand. Player ranks inherit up the ladder; staff ranks never inherit and have an access tier (staff, OP 3, OP 4) that decides which nodes they can be given. Save applies the changes right away. Sessions are encrypted before they leave the server and the key only lives in the link. Rank backups before each Save are optional (off by default).
 - **Tab list:** rank tags, nametags, sorting, a header and footer, and an AFK marker.
 - **Side panel:** shows name, rank, balance (from an economy mod that works through Elements: Vault, such as Elements: Economy, or from auto-detected coin mods; one currency per line, with its colors and layout set in sidepanel.toml) and claim location (Elements: Claims / OPAC / FTB Chunks), with custom styles per claim or dimension. The name follows the rank color, or the title color when one is on.
 - **Chat:** format, filter, mentions and links, plus `/msg`, `/r`, `/ignore`, social spy and staff chat. A Title Scrolls `{title}` hook is included, and chat can use the title's color.
-- **Teams:** with Elements: Teams, FTB Teams (party teams) or Argonauts (guilds) installed, `{team}` shows the player's team in chat, the tab list, nametags and the side panel. Elements: Teams' team and ally chat use Nexus's chat style and never go to Discord. Formats are under `[teams]` in chat.toml.
+- **Teams:** with Elements: Teams, FTB Teams (party teams) or Argonauts (guilds) installed, `{team}` shows the player's team in chat, the tab list, nametags and the side panel. Elements: Teams' team and ally chat use Nexus's chat style and never go to Discord. Hovering the team tag in chat shows the team's name, leader, members (and how many are online) and allies; the lines are set with `hover` under `[teams]`. Formats are under `[teams]` in chat.toml.
 - **Show items in chat:** type `[item]` to show the item in your hand, or shift + right-click an item in your inventory to show it off. Hover it in chat to see the full tooltip.
 - **Travel:** homes with per-rank limits, warps, spawn, back, teleport requests and staff teleports, with warmup and a combat lock. Homes can be blocked in chosen worlds (e.g. resource worlds), and elytra gliding can be stopped in chosen worlds (e.g. spawn).
 - **World:** the Ender Dragon respawns on its own a set time after it dies (vanilla respawn). Where the exit portal is and where the End Crystals go can be set in `dragon.toml`, so it fits custom End layouts.
 - **Waystone rules:** per-dimension control over placing, activating and teleporting with waystones (Waystones and similar mods). Chosen types, like warp plates, can be let through.
 - **Entity limits:** per-chunk caps for pets, passive mobs, monsters and villagers (breeding, spawn eggs and spawners stop at the cap), and for placed armor stands, item frames, paintings, minecarts, boats and any entity or tag you add. Off by default; numbers in `limits.toml`. Turns itself off when Elements: Claims is installed, since Claims has the same limits.
+- **Block limits:** per-chunk caps for hoppers, observers, pistons, comparators, repeaters, droppers and dispensers, redstone lamps, furnaces, beacons, spawners and any block or tag you add. Only new placements are refused. Off by default; numbers in `limits.toml`. Turns itself off when Elements: Claims is installed.
 - **Kits:** one-time and cooldown kits.
 - **AFK:** automatic AFK detection.
 - **Player toggles:** `/pvp` lets players opt out of PvP (only damage is blocked, so riding and other right-clicks still work), with a server-wide switch for staff. `/phantoms` turns phantom spawning on or off per player.
 - **Moderation:** warn, mute, kick, ban, tempban, IP ban, freeze and jail, plus inventory view/edit, history and a rolling staff log. Vanish hides staff everywhere.
-- **Messages:** nicknames, `/rules`, `/vote`, `/help` (lists only the commands a player can use), `/broadcast`, announcements, `/restartwarn`, and join, leave, first-join and MOTD messages. Links in any of them are clickable (`https://...` or `[Text](https://...)`).
+- **Messages:** nicknames, `/rules`, `/vote`, `/help` (lists only the commands a player can use), `/broadcast`, announcements, `/restartwarn`, and join, leave, first-join and MOTD messages. The text players see from commands (homes, teleports, kits, chat, moderation and more) can be reworded in `messages.toml`. Links in any of them are clickable (`https://...` or `[Text](https://...)`).
 - **Holograms:** vanilla text displays with lines, animation, scale and facing options. They can be made and moved by coordinates from the console.
 - **Discord bridge:** event feed, two-way chat, staff chat, `/link`, rank-to-role sync, a status channel that shows the player count, and go-live announcements for registered creators (in game and in Discord).
 - **Migration:** imports from NeoEssentials, FTB Ranks, FTB Essentials, LuckPerms and TAB, with a preview before anything is written.
@@ -42,6 +44,7 @@ To use the rank permissions, set the handler in step 3.
 | Command | What it does |
 | --- | --- |
 | `/nexus version \| reload` | Show the version, or reload every settings and data file (on/off switches still need a restart). |
+| `/nexus editor [close]` | Owner: open the web editor for ranks and permissions, or close the open session. |
 | `/nexus dragon status \| respawn \| spots` | Staff: Ender Dragon respawn status, respawn now, show the crystal spots. |
 | `/nexus migrate <source> [confirm]` | Import data from another mod. |
 | `/nexus storage convert <type>` | Move data to another storage type. |

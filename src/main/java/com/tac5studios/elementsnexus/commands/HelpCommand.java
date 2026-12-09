@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -70,7 +71,7 @@ public final class HelpCommand {
         List<String> cmds = usable(d, c.getSource());
         int per = Help.perPage();
         int pages = Math.max(1, (cmds.size() + per - 1) / per);
-        if (page > pages) return fail(c, "There are only " + pages + " pages.");
+        if (page > pages) return fail(c, Msg.get("general.pages", "There are only {pages} pages.", "pages", pages));
 
         MutableComponent out = Component.empty();
         out.append(Text.color(Fancy.apply(Help.header()
@@ -88,13 +89,13 @@ public final class HelpCommand {
             }
             out.append("\n").append(Text.color(line).withStyle(s -> s
                     .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + name + " "))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.color("&7Click to use /" + name)))));
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.color(Msg.get("help.hover", "&7Click to use /{command}", "command", name))))));
         }
         if (pages > 1) {
             out.append("\n");
-            if (page > 1) out.append(Text.color("&e[Back] ").withStyle(s -> s.withClickEvent(
+            if (page > 1) out.append(Text.color(Msg.get("general.back_button", "&e[Back] ")).withStyle(s -> s.withClickEvent(
                     new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/help " + (page - 1)))));
-            if (page < pages) out.append(Text.color("&e[Next]").withStyle(s -> s.withClickEvent(
+            if (page < pages) out.append(Text.color(Msg.get("general.next_button", "&e[Next]")).withStyle(s -> s.withClickEvent(
                     new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/help " + (page + 1)))));
         }
         c.getSource().sendSystemMessage(out);
@@ -103,7 +104,7 @@ public final class HelpCommand {
 
     private static int one(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d, String name) {
         CommandNode<CommandSourceStack> node = d.getRoot().getChild(name);
-        if (node == null || !node.canUse(c.getSource()) || Help.hidden(name)) return fail(c, "Unknown command: " + name);
+        if (node == null || !node.canUse(c.getSource()) || Help.hidden(name)) return fail(c, Msg.get("help.unknown", "Unknown command: {command}", "command", name));
         MutableComponent out = Component.empty().append(Text.color("&6/" + name));
         String desc = Help.description(name);
         if (desc != null) out.append(Text.color(" &7- &f" + desc));
@@ -115,7 +116,7 @@ public final class HelpCommand {
     }
 
     private static int fail(CommandContext<CommandSourceStack> c, String msg) {
-        c.getSource().sendFailure(Component.literal(msg));
+        c.getSource().sendFailure(Text.color(msg));
         return 0;
     }
 }

@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.nick;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.tac5studios.elementsnexus.chat.ChatFilter;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.config.NickConfig;
@@ -65,27 +66,27 @@ public final class Nick {
 
     /** Null if the nickname is fine, otherwise the reason it isn't. */
     public static String problem(ServerPlayer owner, String nick, boolean colors) {
-        if (!colors && nick.contains("&")) return "You can't use colors in nicknames.";
+        if (!colors && nick.contains("&")) return Msg.get("nick.no_colors", "You can't use colors in nicknames.");
         String plain = plain(nick);
         int min = NickConfig.MIN_LENGTH.get(), max = NickConfig.MAX_LENGTH.get();
-        if (plain.length() < min || plain.length() > max) return "Nicknames must be " + min + " to " + max + " characters.";
-        if (!plain.matches("[" + NickConfig.ALLOWED.get() + "]+")) return "That nickname has characters that aren't allowed.";
+        if (plain.length() < min || plain.length() > max) return Msg.get("nick.length", "Nicknames must be {min} to {max} characters.", "min", min, "max", max);
+        if (!plain.matches("[" + NickConfig.ALLOWED.get() + "]+")) return Msg.get("nick.bad_chars", "That nickname has characters that aren't allowed.");
         if (Features.on("chat", "filter") && ChatFilter.check(plain).kind() != ChatFilter.Kind.OK) {
-            return "That nickname is not allowed.";
+            return Msg.get("nick.blocked", "That nickname is not allowed.");
         }
         if (NickConfig.BLOCK_PLAYER_NAMES.get()) {
             String low = plain.toLowerCase(Locale.ROOT);
             if (!low.equals(owner.getGameProfile().getName().toLowerCase(Locale.ROOT))) {
                 for (String key : Storage.get().keys(Ranks.USERS)) {
                     UserData u = Storage.get().get(Ranks.USERS, key, UserData.class);
-                    if (u != null && low.equals(u.name.toLowerCase(Locale.ROOT))) return "That is another player's name.";
+                    if (u != null && low.equals(u.name.toLowerCase(Locale.ROOT))) return Msg.get("nick.player_name", "That is another player's name.");
                 }
-                if (owner.server.getPlayerList().getPlayerByName(plain) != null) return "That is another player's name.";
+                if (owner.server.getPlayerList().getPlayerByName(plain) != null) return Msg.get("nick.player_name", "That is another player's name.");
             }
             for (String key : Storage.get().keys(COLLECTION)) {
                 if (key.equals(owner.getUUID().toString())) continue;
                 String other = Storage.get().get(COLLECTION, key, String.class);
-                if (other != null && plain(other).equalsIgnoreCase(plain)) return "Someone else already has that nickname.";
+                if (other != null && plain(other).equalsIgnoreCase(plain)) return Msg.get("nick.taken", "Someone else already has that nickname.");
             }
         }
         return null;

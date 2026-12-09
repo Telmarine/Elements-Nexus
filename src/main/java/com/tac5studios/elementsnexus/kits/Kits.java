@@ -147,8 +147,8 @@ public final class Kits {
     }
 
     public static String timeText(long seconds) {
-        if (seconds < 0) return "once";
-        if (seconds == 0) return "no wait";
+        if (seconds < 0) return com.tac5studios.elementsnexus.messages.Msg.get("kits.time_once", "once");
+        if (seconds == 0) return com.tac5studios.elementsnexus.messages.Msg.get("kits.time_none", "no wait");
         long d = seconds / 86400, h = seconds % 86400 / 3600, m = seconds % 3600 / 60, s = seconds % 60;
         StringBuilder sb = new StringBuilder();
         if (d > 0) sb.append(d).append("d ");

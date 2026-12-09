@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.brigadier.CommandDispatcher;
 import com.tac5studios.elementsnexus.config.Features;
 import com.tac5studios.elementsnexus.moderation.StaffLog;
@@ -24,7 +25,7 @@ public final class VanishCommand {
                     boolean on = !Vanish.isVanished(p);
                     Vanish.set(p, on);
                     StaffLog.add(c.getSource(), on ? "vanish" : "unvanish", p.getUUID(), p.getGameProfile().getName(), null, null);
-                    c.getSource().sendSuccess(() -> Text.color(on ? "&7You are now &fvanished&7." : "&7You are &fvisible &7again."), false);
+                    c.getSource().sendSuccess(() -> Text.color(on ? Msg.get("vanish.on", "&7You are now &fvanished&7.") : Msg.get("vanish.off", "&7You are &fvisible &7again.")), false);
                     return 1;
                 }));
     }

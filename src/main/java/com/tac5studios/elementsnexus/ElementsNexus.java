@@ -68,6 +68,7 @@ public class ElementsNexus {
         container.registerConfig(ModConfig.Type.COMMON, com.tac5studios.elementsnexus.config.WaystonesConfig.SPEC, MOD_ID + "/waystones.toml");
         container.registerConfig(ModConfig.Type.COMMON, com.tac5studios.elementsnexus.config.LimitsConfig.SPEC, MOD_ID + "/limits.toml");
         container.registerConfig(ModConfig.Type.COMMON, com.tac5studios.elementsnexus.config.DragonConfig.SPEC, MOD_ID + "/dragon.toml");
+        container.registerConfig(ModConfig.Type.COMMON, com.tac5studios.elementsnexus.config.EditorConfig.SPEC, MOD_ID + "/editor.toml");
 
         // Storage starts before anything else and stops after everything else.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerAboutToStartEvent e) -> {
@@ -104,12 +105,14 @@ public class ElementsNexus {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             com.tac5studios.elementsnexus.holograms.Holograms.despawnAll();
             com.tac5studios.elementsnexus.discord.Discord.stop();
+            com.tac5studios.elementsnexus.editor.EditorSession.stop();
         });
         NeoForge.EVENT_BUS.addListener(com.tac5studios.elementsnexus.holograms.Holograms::onJoin);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStoppedEvent e) -> Storage.stop());
 
         // Permissions
         NeoForge.EVENT_BUS.addListener(Perm::onGatherNodes);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.tac5studios.elementsnexus.editor.NodeCatalog::onGatherNodes);
         NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Handler e) -> {
             if (Features.on("ranks", "permission_handler")) {
                 e.addPermissionHandler(NexusPermissionHandler.ID, NexusPermissionHandler::new);

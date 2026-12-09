@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.commands;
 
+import com.tac5studios.elementsnexus.messages.Msg;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -12,7 +13,6 @@ import com.tac5studios.elementsnexus.util.Text;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ public final class LiveCommand {
 
     private static Live.Creator mine(CommandContext<CommandSourceStack> c, ServerPlayer p) {
         Live.Creator creator = Live.creator(p.getGameProfile().getName());
-        if (creator == null) c.getSource().sendFailure(Component.literal("Only registered creators can use /live. Ask staff to add you."));
+        if (creator == null) c.getSource().sendFailure(Text.color(Msg.get("live.not_creator", "Only registered creators can use /live. Ask staff to add you.")));
         return creator;
     }
 
@@ -62,13 +62,13 @@ public final class LiveCommand {
         Live.Creator creator = mine(c, p);
         if (creator == null) return 0;
         if (!creator.enabled() || creator.links().isEmpty()) {
-            c.getSource().sendFailure(Component.literal(creator.enabled()
-                    ? "You have no stream link yet. Add one with /live link add <link>." : "Your go-live announcements are turned off."));
+            c.getSource().sendFailure(Text.color(creator.enabled()
+                    ? Msg.get("live.no_link", "You have no stream link yet. Add one with /live link add <link>.") : Msg.get("live.disabled", "Your go-live announcements are turned off.")));
             return 0;
         }
         long left = Live.cooldownLeft(creator.player());
         if (left > 0 || !Live.fromCommand(c.getSource().getServer(), creator)) {
-            c.getSource().sendFailure(Component.literal("Your stream was already announced. Try again in " + Math.max(left, 1) + " min."));
+            c.getSource().sendFailure(Text.color(Msg.get("live.cooldown", "Your stream was already announced. Try again in {minutes} min.", "minutes", Math.max(left, 1))));
             return 0;
         }
         return 1;
@@ -77,8 +77,8 @@ public final class LiveCommand {
     private static int showLinks(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         Live.Creator creator = mine(c, c.getSource().getPlayerOrException());
         if (creator == null) return 0;
-        String links = creator.links().isEmpty() ? "&8none" : String.join("&7, &f", creator.links());
-        c.getSource().sendSuccess(() -> Text.color("&7Your stream links: &f" + links), false);
+        String links = creator.links().isEmpty() ? Msg.get("live.links_none", "&8none") : String.join("&7, &f", creator.links());
+        c.getSource().sendSuccess(() -> Text.color(Msg.get("live.links", "&7Your stream links: &f{links}", "links", links)), false);
         return 1;
     }
 
@@ -87,25 +87,25 @@ public final class LiveCommand {
         if (creator == null) return 0;
         String link = StringArgumentType.getString(c, "link");
         if (add && !Live.validLink(link)) {
-            c.getSource().sendFailure(Component.literal("That doesn't look like a link, e.g. twitch.tv/yourname"));
+            c.getSource().sendFailure(Text.color(Msg.get("live.bad_link", "That doesn't look like a link, e.g. twitch.tv/yourname")));
             return 0;
         }
         List<String> links = new ArrayList<>(creator.links());
         String clean = Live.cleanLink(link);
         if (add) links.add(clean);
         else if (!links.remove(clean)) {
-            c.getSource().sendFailure(Component.literal("That link isn't on your list."));
+            c.getSource().sendFailure(Text.color(Msg.get("live.link_missing", "That link isn't on your list.")));
             return 0;
         }
         if (writeFailed(c, creator.player(), links, creator.enabled())) return 0;
-        c.getSource().sendSuccess(() -> Text.color(add ? "&7Added &f" + clean : "&7Removed &f" + clean), false);
+        c.getSource().sendSuccess(() -> Text.color(add ? Msg.get("live.link_added", "&7Added &f{link}", "link", clean) : Msg.get("live.link_removed", "&7Removed &f{link}", "link", clean)), false);
         return 1;
     }
 
     private static int add(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         String link = StringArgumentType.getString(c, "link");
         if (!Live.validLink(link)) {
-            c.getSource().sendFailure(Component.literal("That doesn't look like a link, e.g. twitch.tv/name"));
+            c.getSource().sendFailure(Text.color(Msg.get("live.bad_link_staff", "That doesn't look like a link, e.g. twitch.tv/name")));
             return 0;
         }
         int n = 0;
@@ -115,8 +115,9 @@ public final class LiveCommand {
             links.add(link);
             if (writeFailed(c, old == null ? gp.getName() : old.player(), links, old == null || old.enabled())) continue;
             n++;
-            c.getSource().sendSuccess(() -> Text.color((old == null ? "&7Added creator &f" : "&7Added a link for &f")
-                    + gp.getName() + " &7(" + Live.cleanLink(link) + ")"), true);
+            c.getSource().sendSuccess(() -> Text.color(old == null
+                    ? Msg.get("live.creator_added", "&7Added creator &f{player} &7({link})", "player", gp.getName(), "link", Live.cleanLink(link))
+                    : Msg.get("live.creator_link_added", "&7Added a link for &f{player} &7({link})", "player", gp.getName(), "link", Live.cleanLink(link))), true);
         }
         return n;
     }
@@ -128,13 +129,13 @@ public final class LiveCommand {
                 String removed = Live.delete(gp.getName());
                 if (removed != null) {
                     n++;
-                    c.getSource().sendSuccess(() -> Text.color("&7Removed creator &f" + removed), true);
+                    c.getSource().sendSuccess(() -> Text.color(Msg.get("live.creator_removed", "&7Removed creator &f{player}", "player", removed)), true);
                 } else {
-                    c.getSource().sendFailure(Component.literal(gp.getName() + " isn't a registered creator."));
+                    c.getSource().sendFailure(Text.color(Msg.get("live.not_registered", "{player} isn't a registered creator.", "player", gp.getName())));
                 }
             } catch (Exception e) {
                 ElementsNexus.LOGGER.error("[Nexus] Could not delete the creator file for {}", gp.getName(), e);
-                c.getSource().sendFailure(Component.literal("Could not delete the file. See the server log."));
+                c.getSource().sendFailure(Text.color(Msg.get("live.delete_failed", "Could not delete the file. See the server log.")));
             }
         }
         return n;
@@ -143,13 +144,15 @@ public final class LiveCommand {
     private static int list(CommandContext<CommandSourceStack> c) {
         List<Live.Creator> all = Live.creators();
         if (all.isEmpty()) {
-            c.getSource().sendSuccess(() -> Text.color("&7No creators registered."), false);
+            c.getSource().sendSuccess(() -> Text.color(Msg.get("live.no_creators", "&7No creators registered.")), false);
             return 0;
         }
-        c.getSource().sendSuccess(() -> Text.color("&7Creators (" + all.size() + "):"), false);
+        c.getSource().sendSuccess(() -> Text.color(Msg.get("live.creators_head", "&7Creators ({count}):", "count", all.size())), false);
         for (Live.Creator cr : all) {
-            String links = cr.links().isEmpty() ? "&8no links" : String.join(", ", cr.links());
-            c.getSource().sendSuccess(() -> Text.color("&f" + cr.player() + (cr.enabled() ? "" : " &c(off)") + " &7- " + links), false);
+            String links = cr.links().isEmpty() ? Msg.get("live.creator_no_links", "&8no links") : String.join(", ", cr.links());
+            c.getSource().sendSuccess(() -> Text.color(cr.enabled()
+                    ? Msg.get("live.creator_entry", "&f{player} &7- {links}", "player", cr.player(), "links", links)
+                    : Msg.get("live.creator_entry_off", "&f{player} &c(off) &7- {links}", "player", cr.player(), "links", links)), false);
         }
         return all.size();
     }
@@ -160,7 +163,7 @@ public final class LiveCommand {
             return false;
         } catch (Exception e) {
             ElementsNexus.LOGGER.error("[Nexus] Could not write the creator file for {}", player, e);
-            c.getSource().sendFailure(Component.literal("Could not write the creator file. See the server log."));
+            c.getSource().sendFailure(Text.color(Msg.get("live.write_failed", "Could not write the creator file. See the server log.")));
             return true;
         }
     }

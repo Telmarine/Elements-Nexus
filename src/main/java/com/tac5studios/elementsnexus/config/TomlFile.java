@@ -67,6 +67,11 @@ public class TomlFile {
         return v instanceof Number n ? n.intValue() : def;
     }
 
+    /** True if the key is in the file (even when its value is empty). */
+    public boolean has(String key) {
+        return data.contains(key);
+    }
+
     /** A list of plain strings. */
     public List<String> strings(String key) {
         List<String> out = new ArrayList<>();

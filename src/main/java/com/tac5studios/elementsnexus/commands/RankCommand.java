@@ -350,9 +350,13 @@ public final class RankCommand {
         String node = StringArgumentType.getString(c, "node").trim().toLowerCase(Locale.ROOT);
         Rank r = Ranks.rank(n);
         if (r == null) return fail(c, "There is no rank called " + n + ".");
-        if (node.isEmpty() || node.contains(" ")) return fail(c, "A node is one word, like nexus.home.use, nexus.home.* or a value node like othermod.max_claims=200 (use the full node name the other mod registers)");
+        if (node.isEmpty() || node.contains(" ")) return fail(c, "A node is one word, like nexus.home.use, nexus.home.* or a value node like othermod.max_claims=200 (the full node name the other mod registers, mod id first)");
         int eq = node.indexOf('=');
-        if (eq == 0 || eq == node.length() - 1) return fail(c, "A value node looks like othermod.max_claims=200 (the full node name the other mod registers, then = and the number)");
+        if (eq == 0 || eq == node.length() - 1) return fail(c, "A value node looks like othermod.max_claims=200 (the full node name the other mod registers, mod id first, then = and the number)");
+        if (add) {
+            String full = fullName(eq > 0 ? node.substring(0, eq) : node);
+            if (full != null) return fail(c, "No mod registers " + (eq > 0 ? node.substring(0, eq) : node) + ". Did you mean " + full + (eq > 0 ? node.substring(eq) : "") + "?");
+        }
         if (add) {
             if (r.permissions.contains(node)) return fail(c, n + " already has " + node + ".");
             // A new value for the same node replaces the old one.
@@ -371,6 +375,18 @@ public final class RankCommand {
         Ranks.saveRank(n, r);
         refreshAll(c.getSource().getServer());
         return ok(c, "&a" + (add ? "Added " : "Removed ") + node + (add ? " to " : " from ") + n + ".");
+    }
+
+    /** A short node name like xaero.pac_max_claims: the one registered node that ends with it, or null. */
+    private static String fullName(String node) {
+        if (node.contains("*") || node.startsWith("-") || com.tac5studios.elementsnexus.editor.NodeCatalog.has(node)) return null;
+        String hit = null;
+        for (var n : com.tac5studios.elementsnexus.editor.NodeCatalog.all()) {
+            if (!n.node().endsWith("." + node)) continue;
+            if (hit != null) return null; // more than one match: don't guess
+            hit = n.node();
+        }
+        return hit;
     }
 
     // ---------- /rank group announce ----------
