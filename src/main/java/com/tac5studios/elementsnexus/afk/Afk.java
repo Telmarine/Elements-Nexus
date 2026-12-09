@@ -10,9 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -27,7 +25,6 @@ public final class Afk {
     private static final Map<UUID, Seen> LAST_SEEN = new HashMap<>();
     private static final Map<UUID, Long> LAST_ACTIVE = new HashMap<>();
     private static final Map<UUID, Long> AFK_SINCE = new HashMap<>();
-    private static final Set<UUID> MANUAL = new HashSet<>();
     private static long tick;
 
     private Afk() {}
@@ -51,7 +48,7 @@ public final class Afk {
             LAST_ACTIVE.putIfAbsent(id, tick);
 
             if (!isAfk(p) && Features.on("afk", "auto_detect") && tick - LAST_ACTIVE.get(id) >= idleTicks) {
-                setAfk(p, true, false);
+                setAfk(p, true);
             }
             if (isAfk(p) && Features.on("afk", "afk_kick") && !Perm.has(p, Perm.AFK_EXEMPT)
                     && tick - AFK_SINCE.get(id) >= kickTicks) {
@@ -71,21 +68,19 @@ public final class Afk {
     /** The player did something. Ends AFK. */
     public static void active(ServerPlayer p) {
         LAST_ACTIVE.put(p.getUUID(), tick);
-        if (isAfk(p)) setAfk(p, false, false);
+        if (isAfk(p)) setAfk(p, false);
     }
 
-    /** Turn AFK on or off. manual = the player used /afk. */
-    public static void setAfk(ServerPlayer p, boolean afk, boolean manual) {
+    /** Turn AFK on or off. */
+    public static void setAfk(ServerPlayer p, boolean afk) {
         UUID id = p.getUUID();
         if (afk) {
             if (AFK_SINCE.containsKey(id)) return;
             AFK_SINCE.put(id, tick);
-            if (manual) MANUAL.add(id);
             LAST_SEEN.put(id, new Seen(p.position(), p.getYRot(), p.getXRot())); // start fresh from here
             announce(p, AfkConfig.NOW_AFK.get());
         } else {
             if (AFK_SINCE.remove(id) == null) return;
-            MANUAL.remove(id);
             LAST_ACTIVE.put(id, tick);
             announce(p, AfkConfig.BACK.get());
         }
@@ -103,6 +98,5 @@ public final class Afk {
         LAST_SEEN.remove(id);
         LAST_ACTIVE.remove(id);
         AFK_SINCE.remove(id);
-        MANUAL.remove(id);
     }
 }

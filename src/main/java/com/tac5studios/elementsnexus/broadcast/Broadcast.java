@@ -51,7 +51,7 @@ public final class Broadcast {
 
     public static void sound(ServerPlayer p) {
         String id = BroadcastConfig.SOUND.get();
-        if (id == null || id.isBlank()) return;
+        if (id.isBlank()) return;
         ResourceLocation rl = ResourceLocation.tryParse(id.trim());
         if (rl == null) return;
         SoundEvent e = BuiltInRegistries.SOUND_EVENT.get(rl);

@@ -177,7 +177,7 @@ public final class HoloCommand {
         try { text = StringArgumentType.getString(c, "text"); } catch (IllegalArgumentException ignored) { }
         String msg = change.apply(h, new Args(n, text));
         if (msg == null) return fail(c, "That doesn't fit this hologram (it has " + h.lines.size() + " lines).");
-        Holograms.save(c.getSource().getServer(), id, h);
+        Holograms.save(id, h);
         StaffLog.add(c.getSource(), "holo edit", null, null, id, null);
         return ok(c, "&a" + msg);
     }
@@ -224,7 +224,7 @@ public final class HoloCommand {
         h.y = p.getY() + 1.5;
         h.z = p.getZ();
         h.lines.add(line(StringArgumentType.getString(c, "text")));
-        Holograms.save(c.getSource().getServer(), id, h);
+        Holograms.save(id, h);
         StaffLog.add(c.getSource(), "holo create", null, null, id, null);
         return ok(c, "&aHologram " + id + " made. Add lines with /holo line " + id + " add <text>.");
     }
@@ -239,7 +239,7 @@ public final class HoloCommand {
         h.y = DoubleArgumentType.getDouble(c, "y");
         h.z = DoubleArgumentType.getDouble(c, "z");
         h.lines.add(line(StringArgumentType.getString(c, "text")));
-        Holograms.save(c.getSource().getServer(), id, h);
+        Holograms.save(id, h);
         StaffLog.add(c.getSource(), "holo create", null, null, id, null);
         return ok(c, "&aHologram " + id + " made at " + h.world + " " + h.x + " " + h.y + " " + h.z
                 + ". Add lines with /holo line " + id + " add <text>.");

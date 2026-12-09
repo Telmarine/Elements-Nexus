@@ -64,7 +64,7 @@ public final class Fancy {
             int rgb = Integer.parseInt(part.substring(1), 16);
             stops.add(new int[]{(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255});
         }
-        if (stops.size() == 1) stops.add(stops.get(0));
+        if (stops.size() == 1) stops.add(stops.getFirst());
         return stops;
     }
 

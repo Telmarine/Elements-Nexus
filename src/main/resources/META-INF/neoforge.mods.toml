@@ -9,14 +9,14 @@ displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 
-[[dependencies.${mod_id}]]
+[[dependencies.elements_nexus]]
     modId = "neoforge"
     type = "required"
     versionRange = "${neo_version_range}"
     ordering = "NONE"
     side = "BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.elements_nexus]]
     modId = "minecraft"
     type = "required"
     versionRange = "${minecraft_version_range}"

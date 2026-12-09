@@ -18,6 +18,8 @@ import net.minecraft.world.item.Items;
  * Inventory layout (6 rows): rows 1-3 = main inventory, row 4 = hotbar,
  * row 5 = helmet, chestplate, leggings, boots, offhand, row 6 = empty.
  */
+@javax.annotation.ParametersAreNonnullByDefault
+@net.minecraft.MethodsReturnNonnullByDefault
 public final class InvView {
 
     private InvView() {}

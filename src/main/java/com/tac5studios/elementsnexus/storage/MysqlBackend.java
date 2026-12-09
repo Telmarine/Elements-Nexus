@@ -10,6 +10,7 @@ import java.util.Properties;
  * External MySQL or MariaDB database, set in storage.toml [mysql].
  * Needs the MariaDB driver jar in elements_nexus/drivers (not bundled).
  */
+@SuppressWarnings("SqlNoDataSourceInspection")
 public class MysqlBackend extends SqlBackend {
 
     @Override

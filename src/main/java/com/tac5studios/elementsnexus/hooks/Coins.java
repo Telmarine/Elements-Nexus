@@ -89,7 +89,7 @@ public final class Coins {
         if (!out.isEmpty() && !autoLogged) {
             autoLogged = true;
             ElementsNexus.LOGGER.info("[Nexus] No coins from sidepanel.toml found. Using coin items from {}: {}. List them in [balance] coins to pick colors and order.",
-                    BuiltInRegistries.ITEM.getKey(out.get(0).item()).getNamespace(),
+                    BuiltInRegistries.ITEM.getKey(out.getFirst().item()).getNamespace(),
                     String.join(", ", out.stream().map(c -> BuiltInRegistries.ITEM.getKey(c.item()).toString()).toList()));
         }
         return out;

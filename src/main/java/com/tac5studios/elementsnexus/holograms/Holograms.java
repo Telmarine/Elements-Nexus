@@ -56,7 +56,7 @@ public final class Holograms {
     }
 
     /** Save and redraw. */
-    public static void save(MinecraftServer server, String id, Hologram h) {
+    public static void save(String id, Hologram h) {
         Storage.get().put(COLLECTION, id, h);
         despawn(id);
     }

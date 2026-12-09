@@ -120,7 +120,7 @@ final class DiscordRest {
     void drain(int seconds) {
         queue.shutdown();
         try {
-            queue.awaitTermination(seconds, TimeUnit.SECONDS);
+            if (!queue.awaitTermination(seconds, TimeUnit.SECONDS)) queue.shutdownNow();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

@@ -20,6 +20,7 @@ import java.util.List;
  * hidden words are turned into stars.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
+@SuppressWarnings("unused") // the mixin processor wires these members in
 public abstract class ServerGamePacketListenerMixin {
 
     @Shadow
@@ -52,7 +53,7 @@ public abstract class ServerGamePacketListenerMixin {
     @Inject(method = "signBook", at = @At("HEAD"), cancellable = true)
     private void nexus$signBookCheck(FilteredText title, List<FilteredText> pages, int slot, CallbackInfo ci) {
         List<String> all = new java.util.ArrayList<>(raw(pages));
-        all.add(0, title.raw());
+        all.addFirst(title.raw());
         if (Moderation.checkWriting(player, all) == null) ci.cancel();
     }
 

@@ -18,8 +18,8 @@ public final class AfkCommand {
         d.register(Commands.literal("afk")
                 .requires(s -> s.getPlayer() != null && Perm.has(s, Perm.AFK_USE))
                 .executes(c -> {
-                    ServerPlayer p = c.getSource().getPlayer();
-                    Afk.setAfk(p, !Afk.isAfk(p), true);
+                    ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
+                    Afk.setAfk(p, !Afk.isAfk(p));
                     return 1;
                 }));
     }

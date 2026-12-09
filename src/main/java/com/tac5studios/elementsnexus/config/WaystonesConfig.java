@@ -2,7 +2,6 @@ package com.tac5studios.elementsnexus.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.Arrays;
 import java.util.List;
 
 /** config/elements_nexus/waystones.toml - waystone rules per dimension. Turn on in features.toml [waystones]. */
@@ -19,7 +18,7 @@ public final class WaystonesConfig {
 
         MODS = b.comment("Blocks that count as waystones: a mod id (every block from that mod) or a block id.",
                         "Placing rules work for all of them. Activating and teleport rules need the Waystones mod.")
-                .defineListAllowEmpty("waystone_blocks", () -> Arrays.asList("waystones"), () -> "", o -> o instanceof String);
+                .defineListAllowEmpty("waystone_blocks", () -> List.of("waystones"), () -> "", o -> o instanceof String);
 
         DENY = b.comment("What is NOT allowed in a dimension. Format: \"dimension id=words\"",
                         "Words: place   = placing waystones",

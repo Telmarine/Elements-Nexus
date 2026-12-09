@@ -29,7 +29,6 @@ public class TabSource implements Migrations.Source {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void run(Importer im) throws Exception {
         Object root = new Yaml().load(Files.readString(dir().resolve("groups.yml"), StandardCharsets.UTF_8));
         if (!(root instanceof Map<?, ?> groups)) return;

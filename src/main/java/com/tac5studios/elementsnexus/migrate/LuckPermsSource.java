@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
@@ -67,7 +66,7 @@ public class LuckPermsSource implements Migrations.Source {
             JsonObject groups = root.getAsJsonObject("groups");
             if (groups != null) {
                 for (Map.Entry<String, JsonElement> g : groups.entrySet()) {
-                    im.rank(g.getKey(), rank(im, nodes(g.getValue().getAsJsonObject(), "nodes", "key")));
+                    im.rank(g.getKey(), rank(nodes(g.getValue().getAsJsonObject(), "nodes", "key")));
                 }
             }
             im.defaultRank("default");
@@ -96,7 +95,7 @@ public class LuckPermsSource implements Migrations.Source {
                 JsonObject x = p.getAsJsonObject();
                 ns.add(new Node("prefix." + x.get("priority").getAsInt() + "." + x.get("prefix").getAsString(), true, false));
             }
-            im.rank(name, rank(im, ns));
+            im.rank(name, rank(ns));
         }
         im.defaultRank("default");
         for (Path f : list(storage.resolve("users"))) {
@@ -124,7 +123,7 @@ public class LuckPermsSource implements Migrations.Source {
 
     private int skippedTotal;
 
-    private Rank rank(Importer im, List<Node> nodes) {
+    private Rank rank(List<Node> nodes) {
         Rank r = new Rank();
         int bestPrefix = Integer.MIN_VALUE;
         int skipped = 0;

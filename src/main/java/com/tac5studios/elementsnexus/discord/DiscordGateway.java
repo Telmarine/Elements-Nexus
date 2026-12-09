@@ -150,9 +150,7 @@ final class DiscordGateway implements WebSocket.Listener {
             }
             case 11 -> acked = true;
             case 1 -> beat(ws);
-            case 7, 9 -> { // reconnect / invalid session
-                ws.sendClose(4000, "reconnect");
-            }
+            case 7, 9 -> ws.sendClose(4000, "reconnect"); // reconnect / invalid session
             case 0 -> {
                 String t = m.get("t").getAsString();
                 JsonElement d = m.get("d");

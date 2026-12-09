@@ -17,13 +17,13 @@ import java.util.regex.Pattern;
 /**
  * Turns &-color text (&a, &l, &#FFD700) into Minecraft text.
  * Web links are clickable:
- *   https://example.com                -> the link itself is clickable
- *   [Vote here](https://example.com)   -> "Vote here" is clickable, the address is hidden
+ *   {@code https://example.com}                -> the link itself is clickable
+ *   {@code [Vote here](https://example.com)}   -> "Vote here" is clickable, the address is hidden
  * Links work inside colors and gradients. Player-written text uses {@link #colorNoLinks}.
  */
 public final class Text {
 
-    private static final Pattern LABELED = Pattern.compile("\\[([^\\]\\n]+)]\\((https?://[^)\\s]+)\\)");
+    private static final Pattern LABELED = Pattern.compile("\\[([^\\n\\]]+)]\\((https?://[^)\\s]+)\\)");
     private static final Pattern BARE = Pattern.compile("https?://[^\\s<>\"]+");
     private static final String TRAILING = ".,!?;:)]}'\"";
 
@@ -112,7 +112,7 @@ public final class Text {
         for (int k = 0; k < n; k++) {
             if (hidden[k]) continue;
             Style s = styles.get(k);
-            if (buf.length() > 0 && (!s.equals(runStyle) || !Objects.equals(url[k], runUrl))) {
+            if (!buf.isEmpty() && (!s.equals(runStyle) || !Objects.equals(url[k], runUrl))) {
                 append(out, buf, runStyle, runUrl);
             }
             runStyle = s;
@@ -124,7 +124,7 @@ public final class Text {
     }
 
     private static void append(MutableComponent out, StringBuilder buf, Style style, String url) {
-        if (buf.length() == 0) return;
+        if (buf.isEmpty()) return;
         Style s = style == null ? Style.EMPTY : style;
         if (url != null) {
             s = s.withUnderlined(true)

@@ -12,6 +12,7 @@ import java.util.Properties;
  * One database file: <folder>/nexus.db
  * Needs the SQLite driver jar in elements_nexus/drivers (not bundled).
  */
+@SuppressWarnings("SqlNoDataSourceInspection")
 public class SqliteBackend extends SqlBackend {
 
     private final Path file;

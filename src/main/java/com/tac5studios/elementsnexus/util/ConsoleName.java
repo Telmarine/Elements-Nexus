@@ -12,7 +12,7 @@ public final class ConsoleName {
     public static String raw() {
         if (!Features.on("console_name")) return "Server";
         String n = Features.CONSOLE_NAME.get();
-        return n == null || n.isBlank() ? "Server" : n;
+        return n.isBlank() ? "Server" : n;
     }
 
     /** Without colors (logs, ban lists). */

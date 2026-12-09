@@ -18,6 +18,7 @@ import java.util.TreeSet;
  * Shared code for SQLite and MySQL.
  * Everything lives in one table: nexus_data (collection, data_key, data_value).
  */
+@SuppressWarnings({"resource", "SqlNoDataSourceInspection"}) // one connection, closed in close()
 public abstract class SqlBackend implements StorageBackend {
 
     protected static final String TABLE = "nexus_data";
