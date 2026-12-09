@@ -27,13 +27,13 @@ public final class LinkCommand {
                         c.getSource().sendFailure(Text.color(Msg.get("link.offline", "Discord is not connected right now.")));
                         return 0;
                     }
-                    ServerPlayer p = c.getSource().getPlayer();
+                    ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
                     String code = Discord.newCode(p);
                     c.getSource().sendSuccess(() -> Text.color(Msg.get("link.code", "&7In Discord, send &f!link {code} &7to the bot (in a server channel it can see, or in a DM). The code works for 10 minutes.", "code", code)), false);
                     return 1;
                 })
                 .then(Commands.literal("remove").executes(c -> {
-                    ServerPlayer p = c.getSource().getPlayer();
+                    ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
                     if (Discord.linkedUser(p.getUUID()) == null) {
                         c.getSource().sendFailure(Text.color(Msg.get("link.not_linked", "Your account is not linked.")));
                         return 0;

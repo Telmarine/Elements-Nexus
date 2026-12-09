@@ -34,69 +34,70 @@ public final class NodeCatalog {
     private static final Pattern ADMIN_WORDS = Pattern.compile("(^|[._])(admin|reload|config|setup|manage|console|debug|editor|storage|migrate)([._]|$)");
     private static final Pattern STAFF_WORDS = Pattern.compile("(^|[._])(mod|moderation|staff|bypass|vanish|spy|kick|ban|mute|jail|freeze|others|inspect|force|teleport|tp|gamemode|give)([._]|$)");
 
-    private static final Map<String, String> NEXUS_DESC = Map.ofEntries(
-            Map.entry("nexus.rank.set", "Set a player's rank"),
-            Map.entry("nexus.rank.info", "See rank details"),
-            Map.entry("nexus.rank.check", "Check a player's permissions"),
-            Map.entry("nexus.rank.admin", "Create and edit ranks with /rank group"),
-            Map.entry("nexus.msg.use", "Private messages and /ignore"),
-            Map.entry("nexus.msg.spy", "Read other players' private messages"),
-            Map.entry("nexus.staffchat.use", "Staff chat (/sc)"),
-            Map.entry("nexus.chat.staff", "Staff chat color, links, no cooldown"),
-            Map.entry("nexus.chat.filter.bypass", "Skip the chat filter"),
-            Map.entry("nexus.chat.item", "Show an item in chat"),
-            Map.entry("nexus.home.use", "Set and use homes"),
-            Map.entry("nexus.home.others", "Use other players' homes"),
-            Map.entry("nexus.teleport.bypass", "Skip warmup and combat lock"),
-            Map.entry("nexus.kit.use", "Claim kits"),
-            Map.entry("nexus.kit.admin", "Create and edit kits"),
-            Map.entry("nexus.afk.use", "Use /afk"),
-            Map.entry("nexus.afk.exempt", "Never marked or kicked as AFK"),
-            Map.entry("nexus.mod.warn", "Warn players"),
-            Map.entry("nexus.mod.mute", "Mute and unmute players"),
-            Map.entry("nexus.mod.kick", "Kick players"),
-            Map.entry("nexus.mod.ban", "Ban and temp-ban players"),
-            Map.entry("nexus.mod.banip", "Ban IP addresses"),
-            Map.entry("nexus.mod.freeze", "Freeze players"),
-            Map.entry("nexus.mod.jail", "Jail players"),
-            Map.entry("nexus.mod.jail.set", "Set the jail spot"),
-            Map.entry("nexus.mod.inv", "Look in players' inventories"),
-            Map.entry("nexus.mod.inv.edit", "Change players' inventories"),
-            Map.entry("nexus.mod.history", "See a player's punishment history"),
-            Map.entry("nexus.mod.exempt", "Can't be punished by other staff"),
-            Map.entry("nexus.mod.vanish", "Vanish"),
-            Map.entry("nexus.mod.vanish.see", "See vanished staff"),
-            Map.entry("nexus.tp.use", "Staff teleport commands"),
-            Map.entry("nexus.spawn.use", "Use /spawn"),
-            Map.entry("nexus.spawn.set", "Set the spawn point"),
-            Map.entry("nexus.warp.use", "Use warps"),
-            Map.entry("nexus.warp.admin", "Create and delete warps"),
-            Map.entry("nexus.back.use", "Use /back"),
-            Map.entry("nexus.tpa.use", "Ask to teleport to players"),
-            Map.entry("nexus.nick.self", "Set a nickname"),
-            Map.entry("nexus.nick.others", "Set other players' nicknames"),
-            Map.entry("nexus.nick.color", "Colors in nicknames"),
-            Map.entry("nexus.nick.realname", "See who is behind a nickname"),
-            Map.entry("nexus.rules.view", "Read the rules"),
-            Map.entry("nexus.rules.edit", "Edit the rules"),
-            Map.entry("nexus.vote", "Use /vote"),
-            Map.entry("nexus.broadcast", "Server-wide broadcasts"),
-            Map.entry("nexus.restartwarn", "Start a restart countdown"),
-            Map.entry("nexus.admin", "/nexus admin command"),
-            Map.entry("nexus.editor", "Open this editor"),
-            Map.entry("nexus.sidepanel.toggle", "Turn the side panel on or off"),
-            Map.entry("nexus.discord.link", "Link a Discord account"),
-            Map.entry("nexus.live.use", "Announce going live"),
-            Map.entry("nexus.live.admin", "Manage live creators"),
-            Map.entry("nexus.pvp.toggle", "Turn their own PvP on or off"),
-            Map.entry("nexus.pvp.server", "Server PvP switch, no PvP cooldown"),
-            Map.entry("nexus.phantoms.toggle", "Turn their own phantoms on or off"),
-            Map.entry("nexus.waystones.bypass", "Ignore the waystone rules"),
-            Map.entry("nexus.limits.bypass", "Ignore the per-chunk block and entity limits"),
-            Map.entry("nexus.holo", "Holograms"),
-            Map.entry("nexus.commands.restricted", "Use the staff-only commands"),
-            Map.entry(HOME_LIMIT, "How many homes")
-    );
+    private static final Map<String, String> NEXUS_DESC = new java.util.HashMap<>();
+
+    static {
+        NEXUS_DESC.put("nexus.rank.set", "Set a player's rank");
+        NEXUS_DESC.put("nexus.rank.info", "See rank details");
+        NEXUS_DESC.put("nexus.rank.check", "Check a player's permissions");
+        NEXUS_DESC.put("nexus.rank.admin", "Create and edit ranks with /rank group");
+        NEXUS_DESC.put("nexus.msg.use", "Private messages and /ignore");
+        NEXUS_DESC.put("nexus.msg.spy", "Read other players' private messages");
+        NEXUS_DESC.put("nexus.staffchat.use", "Staff chat (/sc)");
+        NEXUS_DESC.put("nexus.chat.staff", "Staff chat color, links, no cooldown");
+        NEXUS_DESC.put("nexus.chat.filter.bypass", "Skip the chat filter");
+        NEXUS_DESC.put("nexus.chat.item", "Show an item in chat");
+        NEXUS_DESC.put("nexus.home.use", "Set and use homes");
+        NEXUS_DESC.put("nexus.home.others", "Use other players' homes");
+        NEXUS_DESC.put("nexus.teleport.bypass", "Skip warmup and combat lock");
+        NEXUS_DESC.put("nexus.kit.use", "Claim kits");
+        NEXUS_DESC.put("nexus.kit.admin", "Create and edit kits");
+        NEXUS_DESC.put("nexus.afk.use", "Use /afk");
+        NEXUS_DESC.put("nexus.afk.exempt", "Never marked or kicked as AFK");
+        NEXUS_DESC.put("nexus.mod.warn", "Warn players");
+        NEXUS_DESC.put("nexus.mod.mute", "Mute and unmute players");
+        NEXUS_DESC.put("nexus.mod.kick", "Kick players");
+        NEXUS_DESC.put("nexus.mod.ban", "Ban and temp-ban players");
+        NEXUS_DESC.put("nexus.mod.banip", "Ban IP addresses");
+        NEXUS_DESC.put("nexus.mod.freeze", "Freeze players");
+        NEXUS_DESC.put("nexus.mod.jail", "Jail players");
+        NEXUS_DESC.put("nexus.mod.jail.set", "Set the jail spot");
+        NEXUS_DESC.put("nexus.mod.inv", "Look in players' inventories");
+        NEXUS_DESC.put("nexus.mod.inv.edit", "Change players' inventories");
+        NEXUS_DESC.put("nexus.mod.history", "See a player's punishment history");
+        NEXUS_DESC.put("nexus.mod.exempt", "Can't be punished by other staff");
+        NEXUS_DESC.put("nexus.mod.vanish", "Vanish");
+        NEXUS_DESC.put("nexus.mod.vanish.see", "See vanished staff");
+        NEXUS_DESC.put("nexus.tp.use", "Staff teleport commands");
+        NEXUS_DESC.put("nexus.spawn.use", "Use /spawn");
+        NEXUS_DESC.put("nexus.spawn.set", "Set the spawn point");
+        NEXUS_DESC.put("nexus.warp.use", "Use warps");
+        NEXUS_DESC.put("nexus.warp.admin", "Create and delete warps");
+        NEXUS_DESC.put("nexus.back.use", "Use /back");
+        NEXUS_DESC.put("nexus.tpa.use", "Ask to teleport to players");
+        NEXUS_DESC.put("nexus.nick.self", "Set a nickname");
+        NEXUS_DESC.put("nexus.nick.others", "Set other players' nicknames");
+        NEXUS_DESC.put("nexus.nick.color", "Colors in nicknames");
+        NEXUS_DESC.put("nexus.nick.realname", "See who is behind a nickname");
+        NEXUS_DESC.put("nexus.rules.view", "Read the rules");
+        NEXUS_DESC.put("nexus.rules.edit", "Edit the rules");
+        NEXUS_DESC.put("nexus.vote", "Use /vote");
+        NEXUS_DESC.put("nexus.broadcast", "Server-wide broadcasts");
+        NEXUS_DESC.put("nexus.restartwarn", "Start a restart countdown");
+        NEXUS_DESC.put("nexus.admin", "/nexus admin command");
+        NEXUS_DESC.put("nexus.editor", "Open this editor");
+        NEXUS_DESC.put("nexus.sidepanel.toggle", "Turn the side panel on or off");
+        NEXUS_DESC.put("nexus.discord.link", "Link a Discord account");
+        NEXUS_DESC.put("nexus.live.use", "Announce going live");
+        NEXUS_DESC.put("nexus.live.admin", "Manage live creators");
+        NEXUS_DESC.put("nexus.pvp.toggle", "Turn their own PvP on or off");
+        NEXUS_DESC.put("nexus.pvp.server", "Server PvP switch, no PvP cooldown");
+        NEXUS_DESC.put("nexus.phantoms.toggle", "Turn their own phantoms on or off");
+        NEXUS_DESC.put("nexus.waystones.bypass", "Ignore the waystone rules");
+        NEXUS_DESC.put("nexus.limits.bypass", "Ignore the per-chunk block and entity limits");
+        NEXUS_DESC.put("nexus.holo", "Holograms");
+        NEXUS_DESC.put("nexus.commands.restricted", "Use the staff-only commands");
+    }
 
     private NodeCatalog() {}
 

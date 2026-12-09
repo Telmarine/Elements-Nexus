@@ -24,6 +24,7 @@ import java.util.UUID;
  * Every player teleport goes through here (homes, warps, spawn, tpa, back).
  * Handles the warm-up (stand still) and the combat lock.
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class Teleports {
 
     /** A place to go. */

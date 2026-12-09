@@ -1,0 +1,5 @@
+# mc26_2 renamed or moved these (regex => replacement).
+\bEntityType\.([A-Z_]+)\b => net.minecraft.world.entity.EntityTypes.$1
+if \(team\.getColor\(\) != nameColor\) team\.setColor\(nameColor\); => java.util.Optional<net.minecraft.world.scores.TeamColor> tc = nameColor == ChatFormatting.RESET ? java.util.Optional.empty() : java.util.Optional.of(net.minecraft.world.scores.TeamColor.valueOf(nameColor.name())); if (!team.getColor().equals(tc)) team.setColor(tc);
+Items\.GRAY_STAINED_GLASS_PANE => Items.STAINED_GLASS_PANE.gray()
+EntityType\.loadEntityRecursive\(tag, level, EntitySpawnReason\.LOAD, e -> e\) => EntityType.loadEntityRecursive(tag, level, new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.LOAD, false), net.minecraft.world.entity.EntityProcessor.NOP)

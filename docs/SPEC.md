@@ -234,7 +234,7 @@ format = "{rank} {player}"
 ```
 
 ## Build & release basics
-- Target: NeoForge 21.1.x / Minecraft 1.21.1 only.
+- Target: Minecraft 1.21.1 to 26.3 on NeoForge. 1.21.1 builds from `src/`; 1.21.3 and up from `versions/` (shared code in `versions/common`, per-version calls in the `v*` adapters picked at runtime, rename lists for 1.21.11 and 26.x). One jar each for 1.21.1, 1.21.3-10, 1.21.11, 26.1, 26.2 and 26.3.
 - License: same custom license as Title Scrolls (free to use, credit Telmarine, no resale).
 - Every feature has a short test checklist. All checks pass on a test server before release.
 

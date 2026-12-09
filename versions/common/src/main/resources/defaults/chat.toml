@@ -1,0 +1,104 @@
+# ============================================================
+#  CHAT  —  how chat looks and behaves
+# ============================================================
+
+[format]
+# How a normal chat line looks.
+# Available: {rank} {team} {title} {player} {message}
+# {title} is the player's active Title Scroll. It is blank if they have none.
+# {team} is the player's team (see [teams] below). It is blank if they have none.
+line = "{rank} {team}&7[{title}&7] &f{player}&7: &f{message}"
+
+# Hide the [ ] brackets when a player has no title.
+hide_empty_title = true
+
+# Color of the message text for staff and for players.
+staff_message_color = "&f"
+player_message_color = "&7"
+
+# With Title Scrolls installed, the active title's chat color (its "chat_color")
+# is used for the message text instead of the two colors above.
+# Titles without a chat color keep the colors above.
+title_chat_color = true
+
+[private_messages]
+# How /msg looks to the sender and to the receiver.
+# Available: {from} {to} {message}
+sent     = "&7[me -> {to}] &f{message}"
+received = "&7[{from} -> me] &f{message}"
+
+# How social spy looks to staff.
+spy      = "&8[Spy] {from} -> {to}: {message}"
+
+[teams]
+# Teams from Elements: Teams, FTB Teams (party teams) or Argonauts (guilds).
+# Only used when one of them is installed. Switch: features.toml [chat] teams_hook.
+# How {team} looks in chat, the tab list, nametags and the side panel. {tag} = the team's tag.
+tag = "&8[{tag}&8] "
+# Color of the team name for FTB Teams and Argonauts (Elements: Teams teams have their own color).
+name_color = "&b"
+# Shown when hovering the team tag in chat. Empty list = no hover.
+# Available: {name} {tag} {leader} {members} {online} {allies} {level} {score}
+# A line is left out when the team mod doesn't give one of its values.
+hover = ["&b&l{name}", "&7Leader: &f{leader}", "&7Members: &f{members} &8({online} online)", "&7Allies: &f{allies}"]
+# Team and ally chat (Elements: Teams /tc and /ac). Never sent to Discord.
+# Available: {rank} {team} {player} {message}
+team_chat = "&a[Team] {rank} &f{player}&7: &f{message}"
+ally_chat = "&d[Ally] {team}&f{player}&7: &f{message}"
+
+[staff_chat]
+# How staff chat looks.
+# Available: {rank} {player} {message}
+line = "&c[Staff] {rank} &f{player}&7: &f{message}"
+
+[cooldown]
+# Seconds a player must wait between chat messages. 0 = no wait.
+seconds = 2
+
+# Block the same message sent twice in a row.
+block_repeats = true
+
+[mentions]
+# Highlight a player's name when someone types it in chat.
+enabled = true
+
+# Color of the highlighted name.
+color = "&e"
+
+# Play a sound for the player who was mentioned.
+sound = true
+
+[links]
+# Make web links in chat clickable.
+clickable = true
+
+# Allow players to post links. Staff can always post links.
+players_can_post = true
+
+[item_display]
+# Show an item in chat. Hovering the item shows its full tooltip.
+# Turn it on/off in features.toml (chat > item_display). Permission: nexus.chat.item
+
+# Words in a chat message that are swapped for the item in your main hand.
+keywords = ["[item]", "[i]"]
+
+# How many keywords in one message are swapped for the item. Each item carries its full
+# tooltip data, so a high number lets one message get very large. 0 = keywords stay as text.
+max_per_message = 1
+
+# Shown after the item when there is more than one. Available: {count}
+count = " &7x{count}"
+
+# Shift + right-click an item in your inventory to show it off to everyone.
+# (Shift + left-click still moves items as normal.)
+inventory_click = true
+
+# Also allow it in chests and other open containers, not only your own inventory.
+# Some mods use shift + right-click in their screens, so this is off by default.
+any_container = false
+
+# How the shift + right-click message looks. Available: {rank} {player} {item}
+show_format = "{rank} &f{player} &7is showing off {item}"
+
+# Seconds between shift + right-click shows. Staff have no wait. 0 = no wait.
+inventory_cooldown_seconds = 10

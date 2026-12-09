@@ -332,7 +332,7 @@ public final class ModCommands {
     // ---------- /jail ----------
 
     private static int jailSet(CommandContext<CommandSourceStack> c) {
-        Moderation.setJailSpot(Spot.of(c.getSource().getPlayer()));
+        Moderation.setJailSpot(Spot.of(java.util.Objects.requireNonNull(c.getSource().getPlayer())));
         StaffLog.add(c.getSource(), "jail set", null, null, null, null);
         return ok(c, Msg.get("mod.jail_set", "&aJail set here."));
     }
@@ -371,7 +371,7 @@ public final class ModCommands {
         if (p.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         ServerPlayer on = online(c, p.get());
         if (on == null) return fail(c, Msg.get("general.player_offline", "{player} is not online.", "player", p.get().getName()));
-        ServerPlayer staff = c.getSource().getPlayer();
+        ServerPlayer staff = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         boolean edit = Features.on("moderation", "inv_edit") && Perm.has(staff, Perm.MOD_INV_EDIT) && !protectedFrom(c, p.get());
         if (ender) InvView.openEnderChest(staff, on, edit);
         else InvView.openInventory(staff, on, edit);

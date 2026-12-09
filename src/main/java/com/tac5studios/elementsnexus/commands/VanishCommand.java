@@ -21,7 +21,7 @@ public final class VanishCommand {
         d.register(Commands.literal("vanish")
                 .requires(s -> s.getPlayer() != null && Perm.has(s, Perm.VANISH))
                 .executes(c -> {
-                    ServerPlayer p = c.getSource().getPlayer();
+                    ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
                     boolean on = !Vanish.isVanished(p);
                     Vanish.set(p, on);
                     StaffLog.add(c.getSource(), on ? "vanish" : "unvanish", p.getUUID(), p.getGameProfile().getName(), null, null);

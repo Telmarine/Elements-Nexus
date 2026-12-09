@@ -19,6 +19,7 @@ import java.util.UUID;
  * Vanished staff are hidden from other players: in the world, the Tab list and the online count.
  * Staff with nexus.mod.vanish.see still see them (marked [V]). Vanish stays on across relogs.
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class Vanish {
 
     private static final String COLLECTION = "vanish";

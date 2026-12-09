@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
  * Warps:   /warp <name>     /warps    /warp set <name>    /warp delete <name>
  * Back:    /back
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class TeleportCommands {
 
     private static final Pattern WARP_NAME = Pattern.compile("[a-z0-9_-]{1,32}");
@@ -135,9 +136,9 @@ public final class TeleportCommands {
 
     /** bring = false: go to them (/tpo). bring = true: bring them here (/tpi). */
     private static int tp(CommandContext<CommandSourceStack> c, boolean bring) throws CommandSyntaxException {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         ServerPlayer other = EntityArgument.getPlayer(c, "player");
-        if (me != null && com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(other, me)) {
+        if (com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(other, me)) {
             throw EntityArgument.NO_PLAYERS_FOUND.create();
         }
         if (other == me) return fail(c, Msg.get("teleport.self", "That's you."));
@@ -155,7 +156,7 @@ public final class TeleportCommands {
     }
 
     private static int tpPos(CommandContext<CommandSourceStack> c) {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         Vec3 v = Vec3Argument.getVec3(c, "pos");
         Teleports.now(me, new Spot(me.level().dimension().location().toString(), v.x, v.y, v.z, me.getYRot(), me.getXRot()),
                 (int) v.x + ", " + (int) v.y + ", " + (int) v.z);
@@ -165,7 +166,7 @@ public final class TeleportCommands {
     // ---------- spawn ----------
 
     private static int spawn(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         if (!Perm.has(p, Perm.SPAWN_USE)) return fail(c, Msg.get("teleport.no_spawn", "You can't use /spawn."));
         Spot s = Storage.get().get("settings", "spawn", Spot.class);
         if (s == null) {
@@ -178,7 +179,7 @@ public final class TeleportCommands {
     }
 
     private static int spawnSet(CommandContext<CommandSourceStack> c) {
-        Storage.get().put("settings", "spawn", Spot.of(c.getSource().getPlayer()));
+        Storage.get().put("settings", "spawn", Spot.of(java.util.Objects.requireNonNull(c.getSource().getPlayer())));
         StaffLog.add(c.getSource(), "spawn set", null, null, null, null);
         return ok(c, Msg.get("teleport.spawn_set", "&aSpawn set here."));
     }
@@ -189,7 +190,7 @@ public final class TeleportCommands {
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
         Spot s = Storage.get().get("warps", name, Spot.class);
         if (s == null) return fail(c, Msg.get("warps.missing", "There is no warp called {warp}.", "warp", name));
-        Teleports.go(c.getSource().getPlayer(), s, Msg.get("warps.place", "warp {warp}", "warp", name));
+        Teleports.go(java.util.Objects.requireNonNull(c.getSource().getPlayer()), s, Msg.get("warps.place", "warp {warp}", "warp", name));
         return 1;
     }
 
@@ -197,7 +198,7 @@ public final class TeleportCommands {
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
         if (!WARP_NAME.matcher(name).matches()) return fail(c, Msg.get("warps.bad_name", "Warp names use a-z, 0-9, _ and - (max 32)."));
         boolean moved = Storage.get().has("warps", name);
-        Storage.get().put("warps", name, Spot.of(c.getSource().getPlayer()));
+        Storage.get().put("warps", name, Spot.of(java.util.Objects.requireNonNull(c.getSource().getPlayer())));
         StaffLog.add(c.getSource(), moved ? "warp move" : "warp set", null, name, null, null);
         return ok(c, moved ? Msg.get("warps.moved", "&aWarp {warp} moved here.", "warp", name) : Msg.get("warps.set", "&aWarp {warp} set.", "warp", name));
     }
@@ -220,7 +221,7 @@ public final class TeleportCommands {
     // ---------- back ----------
 
     private static int back(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         Spot s = Teleports.backSpot(p.getUUID());
         if (s == null) return fail(c, Msg.get("teleport.no_back", "There is nowhere to go back to yet."));
         Teleports.go(p, s, Msg.get("teleport.back_place", "your last location"));
@@ -249,7 +250,7 @@ public final class TeleportCommands {
     }
 
     private static int tpaAccept(CommandContext<CommandSourceStack> c) {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         Request r = REQUESTS.remove(me.getUUID());
         if (r == null || System.currentTimeMillis() - r.time() > TPA_TIMEOUT_MS) return fail(c, Msg.get("tpa.none", "You have no teleport request."));
         ServerPlayer from = c.getSource().getServer().getPlayerList().getPlayer(r.from());
@@ -261,7 +262,7 @@ public final class TeleportCommands {
     }
 
     private static int tpaDeny(CommandContext<CommandSourceStack> c) {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         Request r = REQUESTS.remove(me.getUUID());
         if (r == null) return fail(c, Msg.get("tpa.none", "You have no teleport request."));
         ServerPlayer from = c.getSource().getServer().getPlayerList().getPlayer(r.from());

@@ -58,7 +58,7 @@ public final class Ranks {
         if (defaultRankName() != null) return;
         List<String> n = names();
         if (n.isEmpty()) return;
-        String low = n.get(n.size() - 1);
+        String low = n.getLast();
         setDefault(low);
         ElementsNexus.LOGGER.info("[Nexus] No default rank was set; '{}' is now the default.", low);
     }

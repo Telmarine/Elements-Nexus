@@ -34,6 +34,7 @@ import java.util.Set;
  * Placing works for any listed mod or block. Activation and teleports hook into the Waystones mod
  * through reflection and its own cancellable teleport event, so Nexus never needs Waystones to load.
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class WaystoneRules {
 
     private static final String WAYSTONES = "waystones";
@@ -69,11 +70,11 @@ public final class WaystoneRules {
         return Perm.has(p, Perm.WAYSTONES_BYPASS);
     }
 
-    private static boolean isWaystoneBlock(BlockState state) {
+    private static boolean notWaystoneBlock(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         Set<String> list = new HashSet<>();
         for (String s : WaystonesConfig.MODS.get()) list.add(s.trim().toLowerCase(Locale.ROOT));
-        return list.contains(id.getNamespace()) || list.contains(id.toString());
+        return !list.contains(id.getNamespace()) && !list.contains(id.toString());
     }
 
     private static String world(ResourceKey<Level> dim) {
@@ -85,7 +86,7 @@ public final class WaystoneRules {
     private static void onPlace(BlockEvent.EntityPlaceEvent e) {
         if (!Features.on("waystones", "place")) return;
         if (!(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof Level level)) return;
-        if (!isWaystoneBlock(e.getPlacedBlock()) || !denied(level.dimension(), "place") || bypass(p)) return;
+        if (notWaystoneBlock(e.getPlacedBlock()) || !denied(level.dimension(), "place") || bypass(p)) return;
         e.setCanceled(true);
         p.containerMenu.sendAllDataToRemote(); // put the item back on the player's screen
         p.displayClientMessage(Text.color(Msg.get("waystones.no_place", "&cWaystones can't be placed in {world}.", "world", world(level.dimension()))), true);
@@ -96,7 +97,7 @@ public final class WaystoneRules {
     private static void onClick(PlayerInteractEvent.RightClickBlock e) {
         if (!Features.on("waystones", "activate")) return;
         if (!(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)) return;
-        if (!isWaystoneBlock(level.getBlockState(e.getPos())) || !denied(level.dimension(), "activate") || bypass(p)) return;
+        if (notWaystoneBlock(level.getBlockState(e.getPos())) || !denied(level.dimension(), "activate") || bypass(p)) return;
         if (!api()) return;
         try {
             Optional<?> ws = (Optional<?>) getWaystoneAt.invoke(null, level, e.getPos());

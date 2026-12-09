@@ -80,7 +80,7 @@ public final class KitCommand {
     // ---------- /kit <name> ----------
 
     private static int claim(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String name = arg(c);
         Kit kit = Kits.get(name);
         if (kit == null) return fail(c, Msg.get("kits.missing", "There is no kit called {kit}.", "kit", name));
@@ -96,22 +96,20 @@ public final class KitCommand {
     // ---------- /kit list ----------
 
     private static int list(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         List<String> names = Kits.names();
         if (names.isEmpty()) return ok(c, Msg.get("kits.none", "&7There are no kits yet."));
         StringBuilder sb = new StringBuilder(Msg.get("kits.list_head", "&6Kits:"));
         boolean any = false;
         for (String n : names) {
             Kit k = Kits.get(n);
-            if (p != null && !Kits.allowed(p, n, k)) continue;
+            if (!Kits.allowed(p, n, k)) continue;
             any = true;
             sb.append("\n").append((k.locked ? Msg.get("kits.list_entry_locked", "&7- &f{kit} &8({time}, locked)", "kit", n, "time", Kits.timeText(k.cooldown))
                     : Msg.get("kits.list_entry", "&7- &f{kit} &8({time})", "kit", n, "time", Kits.timeText(k.cooldown))));
-            if (p != null) {
-                long left = Kits.waitLeft(p.getUUID(), n, k);
-                sb.append(left == 0 ? Msg.get("kits.ready", " &aready") : left < 0 ? Msg.get("kits.claimed", " &7claimed")
-                        : Msg.get("kits.waiting", " &e{time}", "time", Kits.timeText(left)));
-            }
+            long left = Kits.waitLeft(p.getUUID(), n, k);
+            sb.append(left == 0 ? Msg.get("kits.ready", " &aready") : left < 0 ? Msg.get("kits.claimed", " &7claimed")
+                    : Msg.get("kits.waiting", " &e{time}", "time", Kits.timeText(left)));
         }
         if (!any) return ok(c, Msg.get("kits.none_usable", "&7There are no kits you can use."));
         return ok(c, sb.toString());
@@ -120,7 +118,7 @@ public final class KitCommand {
     // ---------- /kit create ----------
 
     private static int create(CommandContext<CommandSourceStack> c, boolean locked) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String name = arg(c);
         if (!Kits.VALID_NAME.matcher(name).matches()) return fail(c, Msg.get("kits.bad_name", "Kit names use a-z, 0-9, _ and - (max 32)."));
         if (java.util.Set.of("list", "create", "delete", "give", "reset").contains(name))

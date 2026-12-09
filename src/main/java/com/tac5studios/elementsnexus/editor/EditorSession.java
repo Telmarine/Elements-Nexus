@@ -63,6 +63,7 @@ public final class EditorSession {
 
     // ---------- open ----------
 
+    @SuppressWarnings("resource") // the poller is shut down in stop()
     public static int open(CommandSourceStack src) {
         MinecraftServer server = src.getServer();
         if (!Features.on("ranks")) {
@@ -87,7 +88,7 @@ public final class EditorSession {
             return 0;
         }
 
-        close(true);
+        close();
         UUID owner = src.getPlayer() == null ? null : src.getPlayer().getUUID();
         String ownerName = src.getTextName();
         List<String> report = converted;
@@ -140,8 +141,8 @@ public final class EditorSession {
         return 1;
     }
 
-    /** Close the open session. quiet = no message. */
-    public static int close(boolean quiet) {
+    /** Close the open session. */
+    public static int close() {
         Session s = current;
         current = null;
         if (s == null) return 0;
@@ -158,7 +159,7 @@ public final class EditorSession {
 
     /** Server stopping: close the session and the poller. */
     public static void stop() {
-        close(true);
+        close();
         if (poller != null) poller.shutdownNow();
         poller = null;
     }
@@ -171,7 +172,7 @@ public final class EditorSession {
         if (System.currentTimeMillis() > s.expires() + 60_000) {
             server.execute(() -> {
                 if (current != s) return;
-                close(true);
+                close();
                 tell(server, s.owner(), null, "&7The editor link expired without a Save. Nothing was changed.");
             });
             return;

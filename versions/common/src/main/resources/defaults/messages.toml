@@ -1,0 +1,350 @@
+# ============================================================
+#  MESSAGES  —  join, leave, first join and message of the day
+#  Available everywhere: {player} (nickname if set) {name} (real name) {rank} {title} {online}
+#  Leave a message empty to send nothing. Write "vanilla" to keep Minecraft's own line.
+# ============================================================
+
+[join]
+# Replaces "<player> joined the game".
+message = "&8[&a+&8] &f{player}"
+
+[leave]
+# Replaces "<player> left the game".
+message = "&8[&c-&8] &f{player}"
+
+[first_join]
+# Sent to everyone instead of the join message the first time someone joins.
+broadcast = "&d✦ &fWelcome &d{player} &fto the server! &d✦"
+
+# Sent only to the new player.
+private = [
+    "&7Welcome! Check &e/rules &7and &e/help &7to get started.",
+]
+
+[rank_up]
+# Sent to everyone when a player moves up to a higher rank.
+message = "&6✦ &f{player} &eranked up to {rank}&e!"
+
+[motd]
+# Shown only to the player every time they join.
+lines = [
+    "&6&m                                        ",
+    "&eWelcome back, &f{player}&e!",
+    "&7Players online: &f{online}",
+    "&6&m                                        ",
+]
+
+# ============================================================
+#  COMMAND AND PLAYER TEXT
+#  Every line Nexus sends to players. Change the wording or colors here, then /nexus reload.
+#  Words in {braces} are filled in by Nexus. A line missing from this file uses the built-in text.
+# ============================================================
+
+# Shared lines
+[general]
+not_online = "That player is not online."
+no_account = "No Minecraft account with that name."
+pages = "There are only {pages} pages."
+back_button = "&e[Back] "
+next_button = "&e[Next]"
+player_offline = "{player} is not online."
+page = "&7Page {page}/{pages} "
+
+# /home, /sethome, /delhome, /homes
+[homes]
+no_visit = "You can't visit other players' homes."
+other_missing = "{player} has no home called {home}."
+other_place = "{player}'s home {home}"
+none_yet = "You have no homes yet. Use /sethome to set one."
+missing_list = "You have no home called {home}. Your homes: {homes}"
+blocked_world = "Homes don't work in {world}. Delete it with /delhome {home}."
+place = "home {home}"
+bad_name = "Home names use a-z, 0-9, _ and - (max 16)."
+no_set_world = "You can't set a home in {world}."
+full = "You have {count}/{limit} homes. Delete one with /delhome first."
+moved = "&aHome {home} moved here. &7({count})"
+set = "&aHome {home} set. &7({count})"
+missing = "You have no home called {home}."
+deleted = "&aHome {home} deleted."
+no_limit = "no limit"
+list_none = "&7You have no homes."
+list_none_other = "&7{player} has no homes."
+list_head = "&6Your homes &7({limit}):"
+list_head_other = "&6{player}'s homes &7({limit}):"
+list_entry = "&7- &f{home} &8{world} {x}, {y}, {z}"
+
+# /warp, /warps
+[warps]
+missing = "There is no warp called {warp}."
+place = "warp {warp}"
+bad_name = "Warp names use a-z, 0-9, _ and - (max 32)."
+moved = "&aWarp {warp} moved here."
+set = "&aWarp {warp} set."
+deleted = "&aWarp {warp} deleted."
+none = "&7There are no warps yet."
+list = "&6Warps: &f{warps}"
+
+# Teleporting, /spawn, /back, /tpo, /tpi
+[teleport]
+self = "That's you."
+brought = "&aBrought {player} to you."
+no_spawn = "You can't use /spawn."
+spawn_place = "spawn"
+spawn_set = "&aSpawn set here."
+no_back = "There is nowhere to go back to yet."
+back_place = "your last location"
+combat = "&cYou were just in a fight. Try again in {seconds}s."
+warmup = "&7Teleporting to {place} in {seconds}s. Don't move."
+world_gone = "&cThat place is in a world that no longer exists."
+done = "&aTeleported to {place}."
+cancel_moved = "&cTeleport cancelled because you moved."
+cancel_hurt = "&cTeleport cancelled because you were hurt."
+cancel_fight = "&cTeleport cancelled because you are in a fight."
+
+# Teleport requests (/tpaccept, /tpdeny)
+[tpa]
+ask_here = "&e{player} wants you to teleport to them. "
+ask = "&e{player} wants to teleport to you. "
+accept_button = "[Accept]"
+accept_hover = "Click to accept"
+deny_button = "[Deny]"
+deny_hover = "Click to deny"
+sent = "&aRequest sent to {player}. It expires in 60 seconds."
+none = "You have no teleport request."
+gone = "That player is no longer online."
+accepted_you = "&a{player} accepted your request."
+accepted = "&aRequest accepted."
+denied_you = "&c{player} denied your request."
+denied = "&7Request denied."
+
+# /kit
+[kits]
+missing = "There is no kit called {kit}."
+no_access = "You can't use the {kit} kit."
+claimed_once = "You already claimed the {kit} kit. It can only be claimed once."
+wait = "You can claim the {kit} kit again in {time}."
+got = "&aYou got the {kit} kit &7({count} items)."
+none = "&7There are no kits yet."
+list_head = "&6Kits:"
+list_entry_locked = "&7- &f{kit} &8({time}, locked)"
+list_entry = "&7- &f{kit} &8({time})"
+ready = " &aready"
+claimed = " &7claimed"
+waiting = " &e{time}"
+none_usable = "&7There are no kits you can use."
+bad_name = "Kit names use a-z, 0-9, _ and - (max 32)."
+reserved = "\"{kit}\" is a /kit command word. Pick another name."
+bad_cooldown = "Cooldown must be once, none, or a time like 30s, 10m, 2h, 1d."
+empty = "Your inventory is empty. Put the kit items in your inventory first."
+who_locked = "needs nexus.kit.{kit}"
+who_everyone = "everyone"
+updated = "&aKit {kit} updated with {count} items &7({time}, {who})."
+created = "&aKit {kit} created with {count} items &7({time}, {who})."
+deleted = "&aKit {kit} deleted."
+given_you = "&aYou got the {kit} kit."
+gave = "&aGave the {kit} kit to {player} &7({count} items)."
+reset = "&a{player} can claim the {kit} kit again."
+time_once = "once"
+time_none = "no wait"
+
+# Chat, /msg, /r, /ignore, /msg spy, /sc
+[chat]
+muted = "&cYou are muted."
+filtered = "&cThat message was not sent. Please keep chat friendly."
+no_links = "&cYou can't post links."
+slow = "&cPlease wait a moment before chatting again."
+repeat = "&cPlease don't repeat the same message."
+real_name_hover = "&7Real name: &f{name}"
+item_vanished = "&cYou can't show items while vanished."
+item_wait = "&cWait {seconds}s before showing another item."
+no_reply = "There is no one to reply to."
+msg_self = "You can't message yourself."
+ignored_by = "{player} is not taking messages from you."
+spy_on = "&aSocial spy on."
+spy_off = "&7Social spy off."
+ignore_self = "You can't ignore yourself."
+unignored = "&7You are no longer ignoring {player}."
+ignore_staff = "You can't ignore staff."
+ignored = "&7You are now ignoring {player}. Use the same command again to stop."
+sc_console = "Use /sc <message> from the console."
+sc_on = "&cStaff chat mode on. &7Your chat now goes to staff only."
+sc_off = "&7Staff chat mode off."
+
+# /nick, /realname
+[nick]
+spaces = "Nicknames can't have spaces."
+usage = "Use /nick <player> <nickname>."
+no_match = "No one has that nickname."
+realname = "&7Real name: &f{names}"
+none_self = "You don't have a nickname."
+none_other = "{player} doesn't have a nickname."
+removed_you = "&7Your nickname was removed."
+removed_self = "&7Nickname removed."
+removed_other = "&7Removed {player}'s nickname."
+set_you = "&7Your nickname is now &f{nick}&7."
+set_self = "&7Your nickname is now &f{nick}&7."
+set_other = "&7{player}'s nickname is now &f{nick}&7."
+no_colors = "You can't use colors in nicknames."
+length = "Nicknames must be {min} to {max} characters."
+bad_chars = "That nickname has characters that aren't allowed."
+blocked = "That nickname is not allowed."
+player_name = "That is another player's name."
+taken = "Someone else already has that nickname."
+
+# /help
+[help]
+hover = "&7Click to use /{command}"
+unknown = "Unknown command: {command}"
+
+# /rules
+[rules]
+added = "&aAdded rule {number}."
+missing = "There is no rule {number}."
+changed = "&aChanged rule {number}."
+removed = "&aRemoved rule {number}."
+only = "There are only {count} rules."
+moved = "&aMoved rule {number} to {to}."
+reloaded = "&aReloaded rules.toml ({count} rules)."
+none = "There are no rules set."
+save_failed = "Could not save rules.toml. Check the console."
+
+# /pvp
+[pvp]
+console = "&cOnly players have their own PvP. Use /pvp server on|off."
+already_on = "&7Your PvP is already &fon&7."
+already_off = "&7Your PvP is already &foff&7."
+on = "&7PvP &con&7. Other players with PvP on can hurt you."
+off = "&7PvP &aoff&7. Other players can't hurt you, and you can't hurt them."
+server_off_note = "&8PvP is turned off for the whole server right now."
+server_is_on = "&7Server PvP is &fon&7."
+server_is_off = "&7Server PvP is &foff&7."
+server_on = "&c⚔ PvP is now on for the server. Players with PvP on can fight."
+server_off = "&a⚔ PvP is now off for the whole server."
+combat = "You were just in a fight. Try again in {seconds}s."
+cooldown = "You changed PvP recently. Try again in {seconds}s."
+blocked_server = "PvP is turned off on this server."
+blocked_self = "Your PvP is off. Turn it on with /pvp."
+blocked_other = "{player} has PvP off."
+
+# /phantoms
+[phantoms]
+on = "&7Phantoms &con&7. They can spawn when you skip sleep."
+off = "&7Phantoms &aoff&7. They won't spawn for you."
+
+# /sidepanel
+[sidepanel]
+on = "&7Side panel &fon&7."
+off = "&7Side panel &foff&7."
+
+# /vanish
+[vanish]
+on = "&7You are now &fvanished&7."
+off = "&7You are &fvisible &7again."
+still = "&7You are still vanished."
+
+# /link (Discord)
+[link]
+offline = "Discord is not connected right now."
+code = "&7In Discord, send &f!link {code} &7to the bot (in a server channel it can see, or in a DM). The code works for 10 minutes."
+not_linked = "Your account is not linked."
+unlinked = "&7Your Discord account is no longer linked."
+discord_bad_code = "That code is wrong or has run out. Use /link in game to get a new one."
+discord_linked = "Linked to **{player}**."
+linked = "&aYour Discord account is now linked."
+
+# /vote
+[vote]
+none = "There are no vote sites set."
+
+# /live
+[live]
+not_creator = "Only registered creators can use /live. Ask staff to add you."
+no_link = "You have no stream link yet. Add one with /live link add <link>."
+disabled = "Your go-live announcements are turned off."
+cooldown = "Your stream was already announced. Try again in {minutes} min."
+links_none = "&8none"
+links = "&7Your stream links: &f{links}"
+bad_link = "That doesn't look like a link, e.g. twitch.tv/yourname"
+link_missing = "That link isn't on your list."
+link_added = "&7Added &f{link}"
+link_removed = "&7Removed &f{link}"
+bad_link_staff = "That doesn't look like a link, e.g. twitch.tv/name"
+creator_added = "&7Added creator &f{player} &7({link})"
+creator_link_added = "&7Added a link for &f{player} &7({link})"
+creator_removed = "&7Removed creator &f{player}"
+not_registered = "{player} isn't a registered creator."
+delete_failed = "Could not delete the file. See the server log."
+no_creators = "&7No creators registered."
+creators_head = "&7Creators ({count}):"
+creator_no_links = "&8no links"
+creator_entry = "&f{player} &7- {links}"
+creator_entry_off = "&f{player} &c(off) &7- {links}"
+write_failed = "Could not write the creator file. See the server log."
+
+# Moderation (warn, mute, kick, ban, freeze, jail)
+[mod]
+protected = "You can't do that to {player}."
+for = " for {time}"
+permanently = " permanently"
+because = " ({reason})"
+warned_you = "&c&lWarning: &r&c{reason}"
+warned_offline = "&aWarned {player}{reason} &7(they'll see it in /history only)"
+warned = "&aWarned {player}{reason}"
+muted_you = "&cYou have been muted{time}{reason}."
+muted = "&aMuted {player}{time}{reason}."
+not_muted = "{player} is not muted."
+unmuted_you = "&aYou can chat again."
+unmuted = "&aUnmuted {player}."
+kick_screen = "You were kicked."
+kick_screen_reason = "You were kicked: {reason}"
+kicked = "&aKicked {player}{reason}."
+ban_default_reason = "Banned by staff."
+ban_screen = "You are banned{time}: {reason}"
+banned = "&aBanned {player}{time}{reason}."
+not_banned = "{player} is not banned."
+unbanned = "&aUnbanned {player}."
+no_ip_join = "No IP known for {player}. They need to have joined at least once."
+banned_ip = "&aBanned IP of {player}{time}{reason}{kicked}."
+kicked_count = " &7({count} kicked)"
+no_ip = "No IP known for {player}."
+ip_not_banned = "{player}'s IP is not banned."
+unbanned_ip = "&aUnbanned IP of {player}."
+frozen_you = "&cYou have been frozen by staff."
+unfrozen_you = "&aYou can move again."
+froze = "&aFroze {player}."
+unfroze = "&aUnfroze {player}."
+jail_set = "&aJail set here."
+no_jail = "No jail is set. Stand in the jail and use /jail set."
+jailed = "&aJailed {player}{time}{reason}."
+not_jailed = "{player} is not in jail."
+released_offline = "&aReleased {player} &7(when they next join)."
+released = "&aReleased {player}."
+frozen_teleport = "You are frozen."
+jail_teleport = "You can't teleport while in jail."
+out_of_jail = "&aYou are out of jail."
+frozen = "&cYou are frozen."
+muted_signs = "&cYou can't write on signs or in books while muted."
+filtered_text = "&cThat text was not saved. Please keep it friendly."
+
+# /history
+[history]
+head = "&6History for {player}:"
+muted_left = "&cMuted now ({time} left)"
+muted = "&cMuted now"
+jailed = "&cIn jail now"
+banned = "&cBanned now"
+empty = "&7Nothing on record."
+entry = "&8{date} &f{action} &7by {staff}{duration}{reason}"
+duration = " &7({time})"
+reason = " &7- {reason}"
+
+# Waystone rules
+[waystones]
+no_place = "&cWaystones can't be placed in {world}."
+no_activate = "&cWaystones can't be activated in {world}."
+no_leave = "You can't use waystones to leave {world}."
+no_enter = "Waystones can't take you to {world}."
+
+# No-elytra worlds
+[elytra]
+blocked = "&cElytras can't be used in this world."

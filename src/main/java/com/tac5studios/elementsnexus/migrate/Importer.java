@@ -3,7 +3,6 @@ package com.tac5studios.elementsnexus.migrate;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.stream.JsonReader;
 import com.tac5studios.elementsnexus.homes.Homes;
 import com.tac5studios.elementsnexus.moderation.Punish;
 import com.tac5studios.elementsnexus.nick.Nick;
@@ -14,7 +13,6 @@ import com.tac5studios.elementsnexus.storage.Storage;
 import com.tac5studios.elementsnexus.teleport.Teleports.Spot;
 import net.minecraft.server.MinecraftServer;
 
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -67,9 +65,7 @@ public class Importer {
     public JsonElement json(Path p) {
         if (!Files.isRegularFile(p)) return null;
         try {
-            JsonReader r = new JsonReader(new StringReader(Files.readString(p, StandardCharsets.UTF_8)));
-            r.setLenient(true);
-            return JsonParser.parseReader(r);
+            return JsonParser.parseString(Files.readString(p, StandardCharsets.UTF_8));
         } catch (Exception e) {
             note("Could not read " + p.getFileName() + ": " + e.getMessage());
             return null;

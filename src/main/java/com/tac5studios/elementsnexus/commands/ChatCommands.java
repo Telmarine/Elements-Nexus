@@ -89,14 +89,13 @@ public final class ChatCommands {
     // ---------- /msg ----------
 
     private static int msg(CommandContext<CommandSourceStack> c) {
-        MinecraftServer server = c.getSource().getServer();
         ServerPlayer to = com.tac5studios.elementsnexus.vanish.Vanish.findVisible(c.getSource(), StringArgumentType.getString(c, "player"));
         if (to == null) return fail(c, Msg.get("general.not_online", "That player is not online."));
         return send(c, to, StringArgumentType.getString(c, "message"));
     }
 
     private static int reply(CommandContext<CommandSourceStack> c) {
-        ServerPlayer from = c.getSource().getPlayer();
+        ServerPlayer from = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         UUID last = REPLY.get(from.getUUID());
         ServerPlayer to = last == null ? null : c.getSource().getServer().getPlayerList().getPlayer(last);
         if (to == null || com.tac5studios.elementsnexus.vanish.Vanish.hiddenFrom(to, from)) return fail(c, Msg.get("chat.no_reply", "There is no one to reply to."));
@@ -172,7 +171,7 @@ public final class ChatCommands {
     // ---------- /msg spy ----------
 
     private static int spy(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         ChatData d = ChatData.of(p.getUUID());
         d.spy = !d.spy;
         d.save(p.getUUID());
@@ -182,7 +181,7 @@ public final class ChatCommands {
     // ---------- /ignore ----------
 
     private static int ignore(CommandContext<CommandSourceStack> c) {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         var who = RankCommand.profile(c.getSource().getServer(), StringArgumentType.getString(c, "player"));
         if (who.isEmpty()) return fail(c, Msg.get("general.no_account", "No Minecraft account with that name."));
         UUID id = who.get().getId();

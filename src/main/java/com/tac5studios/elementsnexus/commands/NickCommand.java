@@ -53,7 +53,7 @@ public final class NickCommand {
                                 return apply(c, target, parts[1]);
                             }
                             if (!canSelf(c.getSource())) return fail(c, Msg.get("nick.usage", "Use /nick <player> <nickname>."));
-                            return apply(c, c.getSource().getPlayer(), parts[0]);
+                            return apply(c, java.util.Objects.requireNonNull(c.getSource().getPlayer()), parts[0]);
                         })));
 
         if (Features.on("nicknames", "realname")) {

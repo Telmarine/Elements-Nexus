@@ -117,7 +117,7 @@ final class EditorApply {
                     notes.add(node + " on " + id + " was changed in game too; kept the in-game setting");
                     continue;
                 }
-                if (Boolean.TRUE.equals(a) && !allowed(node, tier)) {
+                if (Boolean.TRUE.equals(a) && refused(node, tier)) {
                     notes.add(node + " can't be given to " + id + " (" + tier + " tier); skipped");
                     continue;
                 }
@@ -136,7 +136,7 @@ final class EditorApply {
                     notes.add(node + " on " + id + " was changed in game too; kept the in-game value");
                     continue;
                 }
-                if (a != null && !allowed(node, tier)) {
+                if (a != null && refused(node, tier)) {
                     notes.add(node + " can't be given to " + id + " (" + tier + " tier); skipped");
                     continue;
                 }
@@ -146,7 +146,7 @@ final class EditorApply {
             }
             // A tier change can make nodes the rank already had off limits
             cur.perms.entrySet().removeIf(x -> {
-                boolean drop = x.getValue() && !allowed(x.getKey(), tier);
+                boolean drop = x.getValue() && refused(x.getKey(), tier);
                 if (drop) notes.add(x.getKey() + " removed from " + id + " (not allowed at " + tier + " tier)");
                 return drop;
             });
@@ -205,7 +205,7 @@ final class EditorApply {
             changes++;
         }
 
-        if (Ranks.defaultRankName() == null && !players.isEmpty()) Ranks.setDefault(players.get(0));
+        if (Ranks.defaultRankName() == null && !players.isEmpty()) Ranks.setDefault(players.getFirst());
         Ranks.changed();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(p);
 
@@ -245,22 +245,22 @@ final class EditorApply {
     private static void copyNodes(JsonObject now, RankModel m, String tier, List<String> notes, String key) {
         for (Map.Entry<String, JsonElement> e : now.getAsJsonObject("perms").entrySet()) {
             boolean v = e.getValue().getAsBoolean();
-            if (v && !allowed(e.getKey(), tier)) {
+            if (v && refused(e.getKey(), tier)) {
                 notes.add(e.getKey() + " can't be given to " + key + " (" + tier + " tier); skipped");
                 continue;
             }
             m.perms.put(e.getKey(), v);
         }
         for (Map.Entry<String, JsonElement> e : now.getAsJsonObject("numbers").entrySet()) {
-            if (!allowed(e.getKey(), tier)) continue;
+            if (refused(e.getKey(), tier)) continue;
             m.numbers.put(e.getKey(), Math.max(0, e.getValue().getAsInt()));
         }
     }
 
     /** Unknown nodes are allowed only for owner ranks. */
-    private static boolean allowed(String node, String tier) {
+    private static boolean refused(String node, String tier) {
         NodeCatalog.Node n = NodeCatalog.get(node);
-        return NodeCatalog.allowed(tier, n == null ? "owner" : n.tier());
+        return !NodeCatalog.allowed(tier, n == null ? "owner" : n.tier());
     }
 
     private static void rename(String from, String to) {

@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * The player just drops out of the glide; the elytra is never taken off.
  * Switch: features.toml [elytra] no_elytra_worlds.
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class NoElytra {
 
     private NoElytra() {}

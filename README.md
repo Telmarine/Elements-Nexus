@@ -1,9 +1,24 @@
 # Elements: Nexus
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E68A2E?style=for-the-badge) ![Side](https://img.shields.io/badge/Side-Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Server%20Essentials-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Telmarine/elements-nexus)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1--26.3-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x--26.3.x-E68A2E?style=for-the-badge) ![Side](https://img.shields.io/badge/Side-Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Server%20Essentials-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Telmarine/elements-nexus)
 
 Elements: Nexus is a Server-side essentials all-in-one mod. Nexus covers ranks, the tab list, chat, homes, kits, moderation and more. It fixes a lot of issues that, in my opinion, had either never been addressed or updated, despite their options being available in the config files.
 In this mod, I have added a Master Control File. Every feature and subcommand has its own on/off switch in `config/elements_nexus/features.toml`. A feature that is switched off doesn't load at all.
+
+## Versions
+
+Every jar has the same features, configs and commands. Grab the one for your Minecraft version.
+
+| Minecraft | Jar |
+| --- | --- |
+| 1.21.1 | `elements_nexus-<version>.jar` |
+| 1.21.3 - 1.21.10 | `elements_nexus-<version>-1.21.3-10.jar` |
+| 1.21.11 | `elements_nexus-<version>-1.21.11.jar` |
+| 26.1.x | `elements_nexus-<version>-26.1.jar` |
+| 26.2.x | `elements_nexus-<version>-26.2.jar` |
+| 26.3.x | `elements_nexus-<version>-26.3.jar` |
+
+1.21.2 isn't supported (NeoForge only had beta builds for it).
 
 ## Features
 
@@ -32,7 +47,7 @@ In this mod, I have added a Master Control File. Every feature and subcommand ha
 
 ## Install
 
-1. Drop `elements_nexus-<version>.jar` into the server's `mods/` folder. Use the full jar, not `-slim`.
+1. Drop the jar for your Minecraft version (see Versions) into the server's `mods/` folder. On 1.21.1 use the full jar, not `-slim`.
 2. Start the server once to generate `config/elements_nexus/`.
 3. In `config/neoforge-server.toml`, set `permissionHandler = "elements_nexus:permissions"`.
 4. Restart the server.
@@ -59,7 +74,12 @@ The full command and permission list is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Building
 
-Requires Java 21. Open the project in IntelliJ, or run `./gradlew build` (`gradlew.bat build` on Windows). The jar is written to `build/libs/`.
+All jars land in `build/libs/`.
+
+- 1.21.1: `gradlew build` (Java 21)
+- 1.21.3 and up: `gradlew -p versions assemble` (the 26.x jars need JDK 25; Gradle downloads it if it's missing)
+
+The 1.21.1 code is in `src/`. The newer versions share the code in `versions/common`; the calls that differ per version are in `versions/v3`, `v5`, `v6`, `v9`, `v11` and `v26`, and the rename lists for 1.21.11 and 26.x are in `versions/common11` and `versions/mc26_*`.
 
 ## License
 

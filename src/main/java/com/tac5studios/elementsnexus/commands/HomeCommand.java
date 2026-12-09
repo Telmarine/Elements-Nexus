@@ -29,6 +29,7 @@ import java.util.TreeMap;
  * /delhome <name>
  * /homes [player]           list (staff can list someone else's)
  */
+@SuppressWarnings("resource") // levels belong to the server
 public final class HomeCommand {
 
     private HomeCommand() {}
@@ -77,7 +78,7 @@ public final class HomeCommand {
     // ---------- /home ----------
 
     private static int home(CommandContext<CommandSourceStack> c, String arg) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String name = arg == null ? null : arg.trim().toLowerCase(Locale.ROOT);
 
         // Someone else's home: player:name
@@ -107,7 +108,7 @@ public final class HomeCommand {
     // ---------- /sethome ----------
 
     private static int sethome(CommandContext<CommandSourceStack> c, String raw) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String name = raw.toLowerCase(Locale.ROOT);
         if (!Homes.VALID_NAME.matcher(name).matches()) return fail(c, Msg.get("homes.bad_name", "Home names use a-z, 0-9, _ and - (max 16)."));
         String here = p.level().dimension().location().toString();
@@ -127,7 +128,7 @@ public final class HomeCommand {
     // ---------- /delhome ----------
 
     private static int delhome(CommandContext<CommandSourceStack> c) {
-        ServerPlayer p = c.getSource().getPlayer();
+        ServerPlayer p = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
         TreeMap<String, Spot> homes = Homes.of(p.getUUID());
         if (homes.remove(name) == null) return fail(c, Msg.get("homes.missing", "You have no home called {home}.", "home", name));
@@ -138,7 +139,7 @@ public final class HomeCommand {
     // ---------- /homes ----------
 
     private static int list(CommandContext<CommandSourceStack> c, String player) {
-        ServerPlayer me = c.getSource().getPlayer();
+        ServerPlayer me = java.util.Objects.requireNonNull(c.getSource().getPlayer());
         String who = me.getGameProfile().getName();
         TreeMap<String, Spot> homes;
         String limitText;

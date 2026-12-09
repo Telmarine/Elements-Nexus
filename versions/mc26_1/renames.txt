@@ -1,0 +1,13 @@
+# 26.1 renamed or moved these. Applied after ../common11/renames.txt (regex => replacement).
+# The first line points the version check at the 26.x calls (versions/v26).
+"v11\.Compat11" => "v26.Compat26"
+\bEndDragonFight\b => EnderDragonFight
+\bDragonRespawnAnimation\b => DragonRespawnStage
+@Accessor\("portalLocation"\) => @Accessor("exitPortalLocation")
+\bnet\.minecraft\.world\.inventory\.ClickType\b => net.minecraft.world.inventory.ContainerInput
+\bClickType\b => ContainerInput
+new ChunkPos\(pos\) => ChunkPos.containing(pos)
+\.displayClientMessage\((.*), true\) => .sendOverlayMessage($1)
+type\.is\(TagKey\.create\(Registries\.ENTITY_TYPE, id\)\) => BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(TagKey.create(Registries.ENTITY_TYPE, id))
+inside\.nonEmptyItems\(\) => inside.nonEmptyItemCopyStream().toList()
+\.getTags\(\)\.contains\( => .entityTags().contains(

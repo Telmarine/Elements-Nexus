@@ -1,0 +1,10 @@
+# 1.21.11 renamed or moved these. The shared code in versions/common is copied here with
+# each line applied (regex => replacement), then compiled against 1.21.11.
+\bnet\.minecraft\.resources\.ResourceLocation\b => net.minecraft.resources.Identifier
+\bResourceLocation\b => Identifier
+\.dimension\(\)\.location\(\) => .dimension().identifier()
+\bdim\.location\(\) => dim.identifier()
+\bnet\.minecraft\.world\.entity\.npc\.AbstractVillager\b => net.minecraft.world.entity.npc.villager.AbstractVillager
+\bnet\.minecraft\.world\.entity\.vehicle\.AbstractMinecart\b => net.minecraft.world.entity.vehicle.minecart.AbstractMinecart
+\bnet\.minecraft\.world\.entity\.vehicle\.AbstractBoat\b => net.minecraft.world.entity.vehicle.boat.AbstractBoat
+@net\.minecraft\.MethodsReturnNonnullByDefault => // MethodsReturnNonnullByDefault is not in 1.21.11

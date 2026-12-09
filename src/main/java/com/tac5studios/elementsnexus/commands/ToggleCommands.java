@@ -34,9 +34,18 @@ public final class ToggleCommands {
             }
             if (Features.on("pvp", "server_toggle")) {
                 pvp.then(Commands.literal("server").requires(s -> Perm.has(s, Perm.PVP_SERVER))
-                        .executes(c -> pvpServer(c, null))
-                        .then(Commands.literal("on").executes(c -> pvpServer(c, true)))
-                        .then(Commands.literal("off").executes(c -> pvpServer(c, false))));
+                        .executes(c -> {
+                            pvpServer(c, null);
+                            return 1;
+                        })
+                        .then(Commands.literal("on").executes(c -> {
+                            pvpServer(c, true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            pvpServer(c, false);
+                            return 1;
+                        })));
             }
             d.register(pvp);
         }
@@ -75,17 +84,16 @@ public final class ToggleCommands {
         return 1;
     }
 
-    private static int pvpServer(CommandContext<CommandSourceStack> c, Boolean want) {
+    private static void pvpServer(CommandContext<CommandSourceStack> c, Boolean want) {
         boolean now = Pvp.serverOn();
         if (want == null) {
             c.getSource().sendSuccess(() -> Text.color(now ? Msg.get("pvp.server_is_on", "&7Server PvP is &fon&7.") : Msg.get("pvp.server_is_off", "&7Server PvP is &foff&7.")), false);
-            return 1;
+            return;
         }
         Pvp.setServer(want);
         c.getSource().getServer().getPlayerList().broadcastSystemMessage(Text.color(want
                 ? Msg.get("pvp.server_on", "&c⚔ PvP is now on for the server. Players with PvP on can fight.")
                 : Msg.get("pvp.server_off", "&a⚔ PvP is now off for the whole server.")), false);
-        return 1;
     }
 
     private static int phantoms(CommandContext<CommandSourceStack> c, Boolean want) {

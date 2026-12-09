@@ -104,7 +104,7 @@ final class EditorConvert {
             Ranks.saveRank(n, r);
         }
         if (!staffOrder.isEmpty()) {
-            String top = staffOrder.get(staffOrder.size() - 1);
+            String top = staffOrder.getLast();
             Rank r = Ranks.rank(top);
             r.op = 4;
             Ranks.saveRank(top, r);
@@ -251,10 +251,10 @@ final class EditorConvert {
             if (Objects.equals(b, value(now, node))) continue;
             r.permissions.removeIf(x -> x.startsWith(node + "="));
             if (b != null) {
-                r.permissions.add(0, node + "=" + b);
+                r.permissions.addFirst(node + "=" + b);
             } else {
                 NodeCatalog.Node info = NodeCatalog.get(node);
-                if (info != null && info.def() instanceof Integer d) r.permissions.add(0, node + "=" + d);
+                if (info != null && info.def() instanceof Integer d) r.permissions.addFirst(node + "=" + d);
                 else WARN.add("&e" + name + " now gets " + node + " from the rank below (it had no value before). Check it in the editor.");
             }
         }

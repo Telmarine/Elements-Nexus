@@ -1,5 +1,6 @@
 package com.tac5studios.elementsnexus.hooks;
 
+import com.mojang.authlib.GameProfile;
 import com.tac5studios.elementsnexus.ElementsNexus;
 import com.tac5studios.elementsnexus.config.Features;
 import net.minecraft.network.chat.Component;
@@ -117,7 +118,7 @@ public final class Teams {
         ServerPlayer o = p.server.getPlayerList().getPlayer(id);
         if (o != null) return o.getGameProfile().getName();
         var cache = p.server.getProfileCache();
-        return cache == null ? null : cache.get(id).map(g -> g.getName()).orElse(null);
+        return cache == null ? null : cache.get(id).map(GameProfile::getName).orElse(null);
     }
 
     private static String online(ServerPlayer p, Collection<UUID> members) {

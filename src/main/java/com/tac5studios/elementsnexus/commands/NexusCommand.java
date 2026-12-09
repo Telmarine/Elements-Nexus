@@ -126,7 +126,7 @@ public final class NexusCommand {
                     .executes(c -> com.tac5studios.elementsnexus.editor.EditorSession.open(c.getSource()))
                     .then(Commands.literal("close").executes(c -> {
                         boolean was = com.tac5studios.elementsnexus.editor.EditorSession.isOpen();
-                        com.tac5studios.elementsnexus.editor.EditorSession.close(true);
+                        com.tac5studios.elementsnexus.editor.EditorSession.close();
                         c.getSource().sendSuccess(() -> Text.color(was ? "&7Editor session closed. Its link no longer works." : "&7No editor session is open."), false);
                         return 1;
                     })));

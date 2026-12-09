@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.tac5studios.elementsnexus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": [
+    "ServerGamePacketListenerMixin",
+    "AbstractContainerMenuMixin",
+    "TrackedEntityMixin",
+    "ChunkMapMixin",
+    "PlayerListMixin",
+    "ServerPlayerMixin",
+    "PlayerAdvancementsMixin",
+    "MinecraftServerMixin",
+    "CommandSourceStackMixin",
+    "MinecraftServerConsoleMixin",
+    "TextDisplayAccessor",
+    "EndDragonFightAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
