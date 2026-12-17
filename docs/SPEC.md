@@ -460,7 +460,7 @@ Placeholder keys: `{player}` `{rank}` `{title}` `{balance}` `{online}`. `{online
 - **First use:** the ranks are moved to this layout once. Every node each rank decides is checked before and after, and any difference is written into the rank, so nobody gains or loses anything. A backup is always taken first (`world/elements_nexus/editor_backups/`).
 - **Saving:** only what was changed on the page is applied, on top of the ranks as they are now. A node changed in game while the page was open keeps the in-game value and is listed in the result. Wildcards and nodes no mod registers stay in the rank untouched. Each Save goes to the staff log and the Discord staff channel.
 - **Backups:** features.toml `[editor] backups` (off by default) keeps a copy of the ranks before each Save; `backups_kept` (5) sets how many.
-- **Own hosting:** `page_url` and `relay_url` point at the public page and relay; servers can run their own copies (page: GitHub Pages, relay: Cloudflare Worker + R2). With a different relay the link carries `?relay=`.
+- **Addresses:** the page and relay addresses are written in the code (CurseForge policy); `editor.toml` has no address settings.
 - **No relay:** if the relay can't be reached, `/nexus editor` says so; the `/rank` commands keep working.
 
 ## Block limits
@@ -476,3 +476,28 @@ Per-chunk limits on laggy blocks players place. Switch: features.toml `[block_li
 ## Team tag hover
 
 Hovering `{team}` in chat (public chat, team chat and ally chat) shows the team's details. chat.toml `[teams] hover` sets the lines; placeholders `{name} {tag} {leader} {members} {online} {allies} {level} {score}`. A line is left out when the team mod doesn't give one of its values (Elements: Teams gives all of them; FTB Teams name, leader and members; Argonauts name and members). Empty list = no hover. Servers whose chat.toml has no `hover` key get the default lines.
+
+## CurseForge code and file safety policy (built)
+
+Reason: CurseForge changed its Code and File Safety Policy (15 Dec 2026). Every network address a mod contacts must be written in the mod's code; addresses loaded at runtime from an outside file are not allowed. The web editor's `relay_url` and `page_url` in `editor.toml` let the address be changed from the config, which breaks that rule.
+
+- Remove `relay_url` and `page_url` from `editor.toml`. The relay (`https://nexus-editor-relay.tempest-a2e.workers.dev`) and page (`https://telmarine.github.io/nexus-editor/`) addresses are written in the code only.
+- The `relay=` parameter added to the page link for custom relays is removed.
+- Old configs that still have the two keys: NeoForge drops the unknown keys from the file on load.
+- The Discord bot (`discord.com` API and gateway) is already written in the code — no change.
+- CF description: state plainly that, once a bot token and chat channel are set, game chat is sent to that Discord channel (the policy wants chat sharing explained in the description and off by default; it already is off until set up).
+- Applies to the 1.21.1 src and versions/common (every version jar).
+
+## Rank tags designed in Title Scrolls (built)
+
+Servers that run Nexus and Codex: Title Scrolls can design rank tags in the Title Scrolls designer (plate, colours, icons). Nexus keeps the ranks, permissions and prefixes; Title Scrolls draws the tags.
+
+- When Title Scrolls is installed and has a design for a rank, Nexus leaves that rank's prefix off the nametag; Title Scrolls draws the rank tag there instead. Ranks without a design keep Nexus's prefix.
+- Chat: the prefix for a designed rank is the Title Scrolls rank tag text (colours and icons).
+- Tab list and side panel: unchanged; `{title}` there shows the title without its icons.
+- Nametag: the designed rank's `{rank}` and the text after it up to the next placeholder are left out; their colour codes stay so the name keeps its colour.
+- Title Scrolls reads each player's rank from Nexus, and Nexus reads the rank designs from Title Scrolls, by reflection, so neither needs the other.
+- Nexus adds `chat.TitleHook.handsOverRankTags()` (static, returns true while the switch below is on); Title Scrolls only draws rank tags when it returns true.
+- Nexus reads `com.tac5studios.codextitlescrolls.api.TitleScrollsApi`: `hasRankDesign(rank)` and `rankTag(rank)` for the rank tag, and `chatTitle(player)` for `{title}` in chat, so title icons show in chat (the plain `display` text would show ":name:").
+- Switch: features.toml `[tablist] title_scrolls_rank_tags` (on by default).
+- Applies to the 1.21.1 src and versions/common (every version jar).

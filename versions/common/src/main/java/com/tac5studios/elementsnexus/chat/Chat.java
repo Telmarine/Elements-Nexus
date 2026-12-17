@@ -155,11 +155,13 @@ public final class Chat {
 
     private static Component build(ServerPlayer p, String text, boolean staff, boolean realNameHover) {
         String fmt = FILE.str("format.line", "{rank} &7[{title}&7] &f{player}&7: &f{message}");
-        String title = Features.on("chat", "title_scrolls_hook") ? TitleHook.title(p) : "";
-        if (title.isEmpty() && FILE.bool("format.hide_empty_title", true)) fmt = dropEmptyTitle(fmt);
-        fmt = fmt.replace("{rank}", rankPrefix(p))
+        boolean hook = Features.on("chat", "title_scrolls_hook");
+        String title = hook ? TitleHook.title(p) : "";
+        boolean titleIcons = hook && TitleHook.chatTitle(p) != null; // Title Scrolls gives the title with its icons
+        if (title.isEmpty() && !titleIcons && FILE.bool("format.hide_empty_title", true)) fmt = dropEmptyTitle(fmt);
+        fmt = fmt.replace("{rank}", rankPart(p))
                 .replace("{team}", TeamChat.MARK)
-                .replace("{title}", title)
+                .replace("{title}", titleIcons ? TITLE_MARK : title)
                 .replace("{player}", com.tac5studios.elementsnexus.nick.Nick.display(p));
 
         int at = fmt.indexOf("{message}");
@@ -187,6 +189,16 @@ public final class Chat {
         out.append(message(Players.server(p), msgColor, text, staff, p));
         out.append(Text.color(Fancy.apply(after, 0)));
         return out;
+    }
+
+    /** Stand-ins for the rank tag and title designed in Title Scrolls; TeamChat.head swaps them for the real text. */
+    static final String RANK_MARK = "\u0000rank\u0000";
+    static final String TITLE_MARK = "\u0000title\u0000";
+
+    /** What {rank} becomes in a chat line: the Title Scrolls rank tag's stand-in for a designed rank, else the prefix. */
+    static String rankPart(ServerPlayer p) {
+        String prefix = rankPrefix(p);
+        return !prefix.isEmpty() && TitleHook.designedRank(p) ? RANK_MARK : prefix;
     }
 
     /** The rank's chat tag, followed by a space only if the tag doesn't already end with one. */

@@ -24,7 +24,6 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -321,15 +320,15 @@ public final class EditorSession {
 
     // ---------- helpers ----------
 
+    private static final String RELAY = "https://nexus-editor-relay.tempest-a2e.workers.dev";
+    private static final String PAGE = "https://telmarine.github.io/nexus-editor/";
+
     private static String relay() {
-        return EditorConfig.RELAY_URL.get().trim().replaceAll("/+$", "");
+        return RELAY;
     }
 
     private static String page() {
-        String p = EditorConfig.PAGE_URL.get().trim();
-        String defRelay = "https://nexus-editor-relay.tempest-a2e.workers.dev";
-        if (!relay().equals(defRelay)) p += (p.contains("?") ? "&" : "?") + "relay=" + URLEncoder.encode(relay(), StandardCharsets.UTF_8);
-        return p;
+        return PAGE;
     }
 
     private static ScheduledExecutorService poller() {

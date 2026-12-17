@@ -12,8 +12,6 @@ public final class EditorConfig {
 
     public static final ModConfigSpec SPEC;
 
-    public static final ModConfigSpec.ConfigValue<String> PAGE_URL;
-    public static final ModConfigSpec.ConfigValue<String> RELAY_URL;
     public static final ModConfigSpec.ConfigValue<String> SERVER_NAME;
     public static final ModConfigSpec.IntValue SESSION_MINUTES;
     public static final ModConfigSpec.IntValue CHECK_SECONDS;
@@ -25,14 +23,6 @@ public final class EditorConfig {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.push("editor");
-        PAGE_URL = b.comment(
-                "The editor page. Leave as is unless you host your own copy."
-        ).define("page_url", "https://telmarine.github.io/nexus-editor/");
-        RELAY_URL = b.comment(
-                "The relay that carries editor sessions between the server and the page.",
-                "Sessions are encrypted before they leave the server and the key only lives in the link,",
-                "so the relay never sees your ranks. Leave as is unless you run your own relay."
-        ).define("relay_url", "https://nexus-editor-relay.tempest-a2e.workers.dev");
         SERVER_NAME = b.comment(
                 "Name shown at the top of the editor page. Empty = Nexus."
         ).define("server_name", "");

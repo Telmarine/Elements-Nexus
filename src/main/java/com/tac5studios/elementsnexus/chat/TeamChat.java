@@ -66,14 +66,38 @@ public final class TeamChat {
                 new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, hover)));
     }
 
-    /** Turn a line's head (with {team} already swapped for MARK) into text, with the team tag hoverable. */
+    private static final List<String> MARKS = List.of(MARK, Chat.RANK_MARK, Chat.TITLE_MARK);
+
+    /**
+     * Turn a line's head into text. {team} (MARK) becomes the hoverable team tag; the rank tag and title
+     * stand-ins become the Title Scrolls text with its icons.
+     */
     static MutableComponent head(ServerPlayer p, String before) {
-        int at = before.indexOf(MARK);
-        if (at < 0) return Text.colorNoLinks(Fancy.apply(before, 0));
-        return Component.empty()
-                .append(Text.colorNoLinks(Fancy.apply(before.substring(0, at), 0)))
-                .append(component(p))
-                .append(Text.colorNoLinks(Fancy.apply(before.substring(at + MARK.length()), 0)));
+        MutableComponent out = Component.empty();
+        String rest = before;
+        while (true) {
+            int at = -1;
+            String mark = null;
+            for (String m : MARKS) {
+                int i = rest.indexOf(m);
+                if (i >= 0 && (at < 0 || i < at)) {
+                    at = i;
+                    mark = m;
+                }
+            }
+            if (mark == null) break;
+            out.append(Text.colorNoLinks(Fancy.apply(rest.substring(0, at), 0)));
+            out.append(markText(p, mark));
+            rest = rest.substring(at + mark.length());
+        }
+        return out.append(Text.colorNoLinks(Fancy.apply(rest, 0)));
+    }
+
+    private static Component markText(ServerPlayer p, String mark) {
+        if (mark.equals(MARK)) return component(p);
+        Component c = mark.equals(Chat.RANK_MARK) ? TitleHook.rankTag(p) : TitleHook.chatTitle(p);
+        if (c != null) return c;
+        return Text.colorNoLinks(Fancy.apply(mark.equals(Chat.RANK_MARK) ? Chat.rankPrefix(p) : TitleHook.title(p), 0));
     }
 
     /**
@@ -99,7 +123,7 @@ public final class TeamChat {
         String fmt = "ally".equals(channel)
                 ? Chat.file().str("teams.ally_chat", "&d[Ally] {team}&f{player}&7: &f{message}")
                 : Chat.file().str("teams.team_chat", "&a[Team] {rank} &f{player}&7: &f{message}");
-        fmt = fmt.replace("{rank}", Chat.rankPrefix(from))
+        fmt = fmt.replace("{rank}", Chat.rankPart(from))
                 .replace("{team}", MARK)
                 .replace("{player}", com.tac5studios.elementsnexus.nick.Nick.display(from));
         int at = fmt.indexOf("{message}");

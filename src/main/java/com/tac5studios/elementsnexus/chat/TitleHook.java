@@ -1,6 +1,9 @@
 package com.tac5studios.elementsnexus.chat;
 
 import com.tac5studios.elementsnexus.ElementsNexus;
+import com.tac5studios.elementsnexus.config.Features;
+import com.tac5studios.elementsnexus.ranks.Ranks;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 
@@ -21,10 +24,14 @@ public final class TitleHook {
     private static Method display;      // TitleDefinition.display()
     private static Method active;       // PlayerTitleData.activeTitle() -> Optional<String>
     private static Method chatColor;    // TitleDefinition.chatColor() (Title Scrolls 1.0.1+), may be missing
+    private static Method withoutIcons; // Deco.withoutIcons(String), may be missing
+    private static Method chatTitle;    // TitleScrollsApi.chatTitle(ServerPlayer), may be missing
+    private static Method hasRankDesign;// TitleScrollsApi.hasRankDesign(String), may be missing
+    private static Method rankTag;      // TitleScrollsApi.rankTag(String), may be missing
 
     private TitleHook() {}
 
-    /** The active title text with its colors, or "" if none (or Title Scrolls is not installed). */
+    /** The active title text with its colors and without icons, or "" if none (or Title Scrolls is not installed). */
     public static String title(ServerPlayer player) {
         if (!setup()) return "";
         try {
@@ -33,9 +40,51 @@ public final class TitleHook {
             Optional<?> id = (Optional<?>) active.invoke(data);
             if (id.isEmpty()) return "";
             Optional<?> def = (Optional<?>) getDef.invoke(registry, id.get());
-            return def.isEmpty() ? "" : String.valueOf(display.invoke(def.get()));
+            if (def.isEmpty()) return "";
+            String text = String.valueOf(display.invoke(def.get()));
+            return withoutIcons == null ? text : String.valueOf(withoutIcons.invoke(null, text));
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    /** The active title as chat text with its icons, or null if none or this Title Scrolls version can't give it. */
+    public static Component chatTitle(ServerPlayer player) {
+        if (!setup() || chatTitle == null) return null;
+        try {
+            return (Component) chatTitle.invoke(null, player);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * True while Nexus leaves designed rank tags to Title Scrolls (features.toml [tablist] title_scrolls_rank_tags).
+     * Title Scrolls calls this and only draws rank tags when it returns true.
+     */
+    public static boolean handsOverRankTags() {
+        return Features.on("ranks") && Features.on("tablist", "title_scrolls_rank_tags");
+    }
+
+    /** True when the player's rank has a tag designed in Title Scrolls and Nexus hands rank tags over. */
+    public static boolean designedRank(ServerPlayer player) {
+        if (!handsOverRankTags() || !setup() || hasRankDesign == null) return false;
+        String rank = Ranks.rankOf(player.getUUID());
+        if (rank.isEmpty()) return false;
+        try {
+            return (boolean) hasRankDesign.invoke(null, rank);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** The player's designed rank tag as chat text, or null when the rank has none. */
+    public static Component rankTag(ServerPlayer player) {
+        if (!designedRank(player) || rankTag == null) return null;
+        try {
+            return (Component) rankTag.invoke(null, Ranks.rankOf(player.getUUID()));
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -85,6 +134,18 @@ public final class TitleHook {
                 chatColor = defClass.getMethod("chatColor");
             } catch (NoSuchMethodException old) {
                 chatColor = null; // Title Scrolls before 1.0.1: titles have no chat color
+            }
+            try {
+                withoutIcons = Class.forName(pkg + ".deco.Deco").getMethod("withoutIcons", String.class);
+                Class<?> api = Class.forName(pkg + ".api.TitleScrollsApi");
+                chatTitle = api.getMethod("chatTitle", ServerPlayer.class);
+                hasRankDesign = api.getMethod("hasRankDesign", String.class);
+                rankTag = api.getMethod("rankTag", String.class);
+            } catch (ClassNotFoundException | NoSuchMethodException old) {
+                withoutIcons = null; // Title Scrolls before plates and icons
+                chatTitle = null;
+                hasRankDesign = null;
+                rankTag = null;
             }
             registry = reg;
             getDef = g;

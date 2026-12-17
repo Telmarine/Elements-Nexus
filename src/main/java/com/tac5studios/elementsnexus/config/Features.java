@@ -55,7 +55,8 @@ public final class Features {
                 "nametags", true, "Show rank tags above player heads.",
                 "sorting", true, "Sort the list by rank.",
                 "header_footer", true, "Show the lines above and below the list.",
-                "afk_marker", true, "Mark AFK players in the list.");
+                "afk_marker", true, "Mark AFK players in the list.",
+                "title_scrolls_rank_tags", true, "With Title Scrolls installed, ranks that have a tag designed there show that tag on nametags and in chat instead of the Nexus prefix.");
 
         section(b, "sidepanel", "The side panel on the right of the screen.",
                 "player_toggle", true, "/sidepanel - players can hide or show it.");

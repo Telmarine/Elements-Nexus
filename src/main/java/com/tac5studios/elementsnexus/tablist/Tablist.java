@@ -148,7 +148,10 @@ public final class Tablist {
         Component suffix = Component.empty();
         ChatFormatting nameColor = ChatFormatting.RESET;
         if (Features.on("tablist", "nametags")) {
-            String fmt = TablistConfig.NAMETAG.get().replace("{rank}", rankTag(p))
+            String fmt = TablistConfig.NAMETAG.get();
+            // Rank designed in Title Scrolls: it draws the rank tag, so leave it (and what follows it) off.
+            if (com.tac5studios.elementsnexus.chat.TitleHook.designedRank(p)) fmt = dropRank(fmt);
+            fmt = fmt.replace("{rank}", rankTag(p))
                     .replace("{team}", com.tac5studios.elementsnexus.chat.TeamChat.piece(p));
             int at = fmt.indexOf("{player}");
             String before = at < 0 ? fmt : fmt.substring(0, at);
@@ -160,6 +163,27 @@ public final class Tablist {
         if (!team.getPlayerPrefix().equals(prefix)) team.setPlayerPrefix(prefix);
         if (!team.getPlayerSuffix().equals(suffix)) team.setPlayerSuffix(suffix);
         if (team.getColor() != nameColor) team.setColor(nameColor);
+    }
+
+    /** Remove {rank} and the text after it up to the next placeholder, keeping only that text's color codes. */
+    static String dropRank(String fmt) {
+        int i = fmt.indexOf("{rank}");
+        if (i < 0) return fmt;
+        int end = fmt.indexOf('{', i + "{rank}".length());
+        if (end < 0) end = fmt.length();
+        String gap = fmt.substring(i + "{rank}".length(), end);
+        StringBuilder codes = new StringBuilder();
+        for (int k = 0; k + 1 < gap.length(); k++) {
+            if (gap.charAt(k) != '&') continue;
+            if (gap.charAt(k + 1) == '#' && k + 8 <= gap.length()) {
+                codes.append(gap, k, k + 8);
+                k += 7;
+            } else {
+                codes.append(gap, k, k + 2);
+                k++;
+            }
+        }
+        return fmt.substring(0, i) + codes + fmt.substring(end);
     }
 
     /** The last plain color code (&0-&f) in some text. The name itself takes this color. */
