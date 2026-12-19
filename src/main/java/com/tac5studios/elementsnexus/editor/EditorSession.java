@@ -321,7 +321,7 @@ public final class EditorSession {
     // ---------- helpers ----------
 
     private static final String RELAY = "https://nexus-editor-relay.tempest-a2e.workers.dev";
-    private static final String PAGE = "https://telmarine.github.io/nexus-editor/";
+    private static final String PAGE = "https://tac5-studios.github.io/nexus-editor/";
 
     private static String relay() {
         return RELAY;

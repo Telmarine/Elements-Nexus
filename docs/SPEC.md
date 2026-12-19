@@ -481,7 +481,7 @@ Hovering `{team}` in chat (public chat, team chat and ally chat) shows the team'
 
 Reason: CurseForge changed its Code and File Safety Policy (15 Dec 2026). Every network address a mod contacts must be written in the mod's code; addresses loaded at runtime from an outside file are not allowed. The web editor's `relay_url` and `page_url` in `editor.toml` let the address be changed from the config, which breaks that rule.
 
-- Remove `relay_url` and `page_url` from `editor.toml`. The relay (`https://nexus-editor-relay.tempest-a2e.workers.dev`) and page (`https://telmarine.github.io/nexus-editor/`) addresses are written in the code only.
+- Remove `relay_url` and `page_url` from `editor.toml`. The relay (`https://nexus-editor-relay.tempest-a2e.workers.dev`) and page (`https://tac5-studios.github.io/nexus-editor/`) addresses are written in the code only.
 - The `relay=` parameter added to the page link for custom relays is removed.
 - Old configs that still have the two keys: NeoForge drops the unknown keys from the file on load.
 - The Discord bot (`discord.com` API and gateway) is already written in the code — no change.
